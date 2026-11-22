@@ -125,6 +125,13 @@ ffmpeg -y -framerate 24 -i final/f%04d.png -i trilha.wav -c:v libx264 -preset sl
 - Gere um contact sheet do MP4 final (`select=eq(n\,30)+...,tile=2x3`), confira e envie o arquivo ao usuário. Ofereça subir na pasta do Drive do cliente.
 - Versione as entregas (`_v2`, `_v3`) e guarde os quadros anteriores.
 
+## 8. Cartela com textos (slogans) e segurar no final
+Pedido aprovado na Tribunus: frases PNG com fundo transparente entram com motion depois do logo assentar e a cartela fica ~3 s antes do fade.
+- Estenda a cena: `FEND` 324 → 416; mantenha os empties das ondas com key em 324 (senão o líquido muda nos quadros já prontos); acrescente key de câmera em 416 (deriva lenta); exposição `(300,0),(392,0),(416,-8)`. Rode `scripts/campose_expo.py` antes/depois e confirme que 1–299 não mudaram (≤ poucos mm); renderize só 300–416.
+- Textos em pós (2D, nítidos): `scripts/cartela_textos.py final comp pose.json 270-416` — fade + desfoque→nítido + leve deslize/escala, ease-out; posições/larguras pela referência do cliente; acompanha o fade de exposição e escurece até preto total no fim (os sparkles ficavam como pontinhos).
+- Trilha: `scripts/audio_estendido.py` (17,34 s; acorde sustentado sob a cartela).
+- Monte com os quadros de `comp/` (links para 1–269 + compostos).
+
 ## Arquivos desta skill
 - `scripts/render.py` — renderiza quadros (`blend outdir a-b|lista`; env RX, RY, SAMPLES, SKIP).
 - `scripts/campose.py` — exporta pose da câmera por quadro (para diff e verificação de giro).
