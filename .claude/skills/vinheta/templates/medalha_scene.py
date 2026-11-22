@@ -323,6 +323,35 @@ sunb.data.materials.append(sm); sunb.visible_shadow = False
 for f, h in [(1, True), (30, True), (31, False), (157, False), (158, True)]:
     sunb.hide_render = h; sunb.keyframe_insert('hide_render', frame=f)
 
+# ghost of the coin icon (Justice) inside the sun flare
+ICON_S = float(os.environ.get('ICON_S', 5.0))
+bpy.ops.mesh.primitive_plane_add(size=1)
+ico = bpy.context.active_object; ico.name = 'FlareIcon'
+IH = float(os.environ.get('ICON_H', 4.0))
+ico.scale = (IH * 580 / 675, IH, 1)
+ico.rotation_euler = (math.radians(90), 0, 0)
+ico.location = sun_pos + Vector((0, -0.6, IH * 0.22))
+im_ = bpy.data.materials.new('FlareIconMat'); im_.use_nodes = True
+it = im_.node_tree
+for nn in list(it.nodes): it.nodes.remove(nn)
+io = it.nodes.new('ShaderNodeOutputMaterial')
+itx = it.nodes.new('ShaderNodeTexImage'); itx.image = bpy.data.images.load(os.path.join(BASE, 'work/icon.png')); itx.extension = 'CLIP'
+iem = it.nodes.new('ShaderNodeEmission'); iem.inputs['Color'].default_value = (1.0, 0.82, 0.55, 1)
+imul = it.nodes.new('ShaderNodeMath'); imul.operation = 'MULTIPLY'
+it.links.new(itx.outputs['Alpha'], imul.inputs[0])
+for f, v in [(1, 0.0), (50, 0.0), (78, ICON_S), (118, ICON_S), (142, 0.0)]:
+    imul.inputs[1].default_value = v; imul.inputs[1].keyframe_insert('default_value', frame=f)
+it.links.new(imul.outputs[0], iem.inputs['Strength'])
+itr = it.nodes.new('ShaderNodeBsdfTransparent')
+iadd = it.nodes.new('ShaderNodeAddShader')
+it.links.new(itr.outputs[0], iadd.inputs[0]); it.links.new(iem.outputs[0], iadd.inputs[1])
+it.links.new(iadd.outputs[0], io.inputs['Surface'])
+im_.blend_method = 'BLEND' if hasattr(im_, 'blend_method') else None
+ico.data.materials.append(im_)
+ico.visible_shadow = False
+for f, h in [(1, True), (49, True), (50, False), (142, False), (143, True)]:
+    ico.hide_render = h; ico.keyframe_insert('hide_render', frame=f)
+
 key = add_light('Key', 'AREA', (-6, -8, 12), (1.0, 0.86, 0.66), 8, [(1, 0), (140, 0), (205, 3000)])
 key.rotation_euler = (math.radians(40), 0, math.radians(-35))
 rim = add_light('Rim', 'AREA', (9, 10, 6), (1.0, 0.7, 0.4), 5, [(1, 120), (150, 600), (230, 2000)])

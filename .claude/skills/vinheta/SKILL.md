@@ -71,6 +71,12 @@ Elementos comuns nos dois templates — reaproveite:
 - **Fly-ins**: empty pai com keyframes e handles editados para ease-out forte.
 - **Render**: Cycles, OIDN, motion blur 0.5, DOF no alvo da câmera, AgX Medium High Contrast, glossy bounces 3, clamp indireto 8, persistent data; compositor Fog Glow + Streaks + dispersão de lente; exposição −6→0 (fade-in) e 0→−8 (fade-out).
 
+### Ícone no flare do sol (opcional, aprovado na Tribunus)
+Um "fantasma" do ícone do logo surge dentro do brilho do sol (frames ~50–142):
+- `templates/medalha_icone_flare.py` extrai o ícone de uma imagem em alta resolução como máscara de luz (passa-alta do relevo + massa da figura, vinheta suave, cortes de letras com borda esfumada) → `work/icon.png`.
+- Na cena: plano emissivo aditivo (Transparent + Emission × alpha) em frente ao sol, `ICON_H` (altura, padrão 4.0) e `ICON_S` (força, aprovado 5.0), aparece/some acompanhando o sol; `hide_render` fora do trecho.
+- O DOF apaga linhas finas: ícone pequeno demais some. Gere 2 variações do quadro ~96 e **peça aprovação do quadro antes** de renderizar o trecho.
+
 ## 4. Câmera — regras (lição do "giro rápido")
 - Track To com `UP_Y`. **A câmera nunca pode passar por cima/atrás do alvo**: se cruzar, o yaw gira ~180° em menos de 2 s (foi o defeito que o cliente reprovou na DNAI).
 - Movimento após o voo rasante = **grua**: desacelera, sobe e recua, sempre olhando para o logo; yaw total ≤ ~25°.
