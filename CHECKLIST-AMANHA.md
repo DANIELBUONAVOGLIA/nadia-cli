@@ -17,14 +17,28 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [x] **Peça aprovada sem data:** você decidiu manter em "Agendado" com o selo amarelo "Sem data".
 - [x] **Cliente arquivado:** você decidiu que arquivar só tira o cliente do seletor. Feito no commit 936f7ea: o admin volta a mover e anotar os leads dele, e o SDR vinculado continua como antes. Um SDR que também tem um cliente ativo não vê os leads do arquivado no Kanban, porque não tem a visão "Todos".
 - [x] **Chat de classificação do Orion:** feito. Ao escolher o setor, o chat mostra as categorias do setor e as gerais, as de transferência à parte e a opção de custo compartilhado.
-- [ ] **"Modalidades do EVO"** em Configurar › Setores são gravadas, mas nada as usa. Decidir: ligar o recebível do EVO ao setor por elas, ou tirar o campo.
-- [ ] **Possível duplicata no Orion.** O lançamento sai do P&L e do Fluxo de caixa; agora a importação avisa quando isso acontece. Só que o Orion não tem botão para dispensar a marcação (existe só em `/pessoal`). Hoje é raro, porque só a organização pessoal cria lançamento manual. Decidir se quer o botão em Transações.
-- [ ] **Equipe:** a tela não cria nem configura Designer e Visualizador de cliente. O código diz que isso é escopo do MVP: hoje se faz por SQL.
+- [x] **"Modalidades do EVO":** você decidiu ligar ao setor. Feito: na importação, o recebível que cita a modalidade de um único setor ativo entra nele; a tela diz quantos. Os sem modalidade, ou com modalidades de dois setores, ficam para classificar.
+- [x] **Possível duplicata no Orion:** você decidiu pôr o botão. Feito: Transações mostra o aviso e o botão "Não é duplicata"; ao clicar, o lançamento volta ao P&L e ao Fluxo.
+- [x] **Equipe:** feito. A tela cria SDR, Designer e Visualizador do cliente já com os clientes, troca qualquer papel (pede confirmação) e edita os clientes de todos.
 - [ ] **Tracker:**
   - [x] campanha: renomear, pausar, reativar e arquivar pela tela. Campanha pausada ou arquivada desliga os links dela; reativar volta tudo como estava;
   - [x] telefone sem o 55: a tela agora avisa. Não completo sozinho porque "12…" pode ser DDD 12 ou um número de outro país;
-  - [ ] pré-visualização de link (robô do WhatsApp e de redes sociais) ainda conta como clique quando usa GET. O HEAD já não conta;
+  - [x] pré-visualização de link (robô do WhatsApp, Instagram, Telegram e outros) não conta mais como clique. O navegador interno do Instagram, que é uma pessoa, continua contando;
   - [ ] "UTM Source" é só um rótulo e não entra no redirecionamento.
+- [ ] **Do segundo teste (17/12), para você confirmar.** Fiz assim, e qualquer um volta atrás fácil:
+  - lead criado já como **Ganho** pelo botão Novo Lead agora conta na comissão de quem criou. O CSV continua fora, como você decidiu;
+  - peça que volta e é publicada de novo mantém a data da **primeira** publicação;
+  - deixei de fora a proteção contra abrir o app dentro de outro site (`X-Frame-Options`), porque o Chatwoot pode abrir o Helix dentro dele;
+  - modalidades como "Pilates" e "Pilates Kids" em setores diferentes: um recebível de "Pilates Kids" cita as duas, então fica para classificar à mão.
+- [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
+  - as telas Central e Pessoal;
+  - se a Ana tem acesso ao Tracker;
+  - os itens marcados "FALTA" no manual;
+  - "contratos ativos": o Orion não conta;
+  - a linha do Chatwoot tem um e-mail real (deixei como estava);
+  - de onde vem o custo da Prospecção;
+  - o AUTOSTART: túnel ou endereço fixo;
+  - quando roda a limpeza de dados do Tracker (`tracker-anonymize`).
 
 ## 2. Antes de publicar (deploy)
 
@@ -50,6 +64,10 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Telefones de leads:** os novos são gravados só com dígitos (DDD + número, sem +55), como os que vêm do Chatwoot. Os antigos continuam como estão, e a busca acha os dois formatos. Se quiser padronizar os antigos, é uma limpeza única que posso preparar.
 - [ ] **Aviso conhecido no build:** "whole project traced (NFT)". Não quebra nada; o pacote de produção só fica maior.
 - [ ] **Trocar a senha agora encerra as outras sessões** do usuário (antes elas continuavam valendo). Quem trocou continua logado. Bom avisar a equipe.
+- [ ] **Redefinir a senha pelo link do e-mail** encerra todas as sessões do usuário, inclusive no celular.
+- [ ] **nadia-service, Conteúdo:** tirar uma peça de "Agendado" agora cancela o horário (`ScheduleSlot.cancelledAt`). O serviço precisa conferir isso antes de publicar, senão publica uma peça que saiu da agenda.
+- [ ] **Quiz público:** o WhatsApp agora precisa ter DDD (10 a 13 dígitos) e o envio até 32 KB. Conferir se o formulário do quiz manda nesse formato.
+- [ ] **Manuais:** os 3 da Manifesto vão para a pasta do cliente no servidor junto com o deploy. Um manual genérico, sem dados de cliente, está no repositório em `docs/MANUAL.md`.
 
 ## 3. Pontos menores
 
@@ -66,11 +84,37 @@ Ficaram:
 - Nome e telefone do lead não são editados na gaveta. O nome se edita no Inbox; o telefone vem do Chatwoot.
 - Arquivos enviados num modal cancelado ficam no disco.
 
+Do segundo teste (17/12), ficaram (nenhum vaza dado nem quebra tela):
+- Tracker: leitura chamada direto por quem não é admin dá erro 500 em vez de "sem acesso". A tela já esconde.
+- Conta: atualizar o perfil com envio vazio dá erro 500 (só por chamada direta).
+- Chat do Orion: duas abas abrindo juntas podem criar duas sessões; duplicata cujo original foi apagado não é avisada no chat.
+- Transações: "Não é duplicata" não mostra erro se falhar; a caixa de duplicata fica cortada no celular.
+- EVO: a origem "Modalidade EVO" vale só para imports novos; import que falha no meio não reativa a conta.
+- Quiz: envio sem tamanho declarado é lido inteiro antes da checagem de 32 KB.
+- Conteúdo: falha de banco ao ler a sessão aparece como "Sessão expirada".
+- Equipe: não há botão "Gerar nova senha" para quem esqueceu (hoje é pelo "Esqueci a senha").
+
 ## 4. Fora do meu alcance
 
 - [ ] Revisão com o egm/elephant: só existe no seu Mac.
 
 ---
+
+## Segundo teste de ponta a ponta (17/12)
+
+Quatro testadores independentes passaram pelo app todo: CRM/Equipe/Agência, Conteúdo, Orion e um transversal (login, todos os papéis em todas as telas, chamadas diretas ao servidor, celular).
+
+- **Acharam:** 2 graves, 11 importantes e cerca de 35 pequenos.
+  - Graves: nota do lead apagada quando duas pessoas salvavam juntas; sessões continuavam abertas depois de redefinir a senha.
+  - Os 2 graves e os 11 importantes foram corrigidos. Dos pequenos, os que ficaram estão na seção 3.
+- **Nenhum dado de cliente** apareceu para quem não tem acesso, nem com cookie forjado. Nenhuma tela quebrou no celular.
+- **Commits** 1966d13 a 02d1ed2 no PR #15, cada um com uma checagem independente; o que a checagem achava eu corrigia no commit seguinte.
+- **Como conferi:**
+  - cada correção testada no app com dados de teste, apagados depois;
+  - 620 testes automáticos passando, sem erro de tipos;
+  - build de produção ok;
+  - servidor de produção com os 4 perfis (admin, SDR, Designer, Visualizador), todas as telas deles a 1280 e 390 px: nenhum erro, nenhuma rolagem lateral.
+- **Manual:** `docs/MANUAL.md` no repositório, e os 3 manuais da Manifesto atualizados.
 
 ## O que fiz hoje (depois das suas respostas)
 
@@ -102,6 +146,8 @@ Commits 69a0af8, 9aecd27 e 7aabec0 no PR #15:
 - Testado no app com um cliente de teste arquivado: admin e SDR moveram o lead e salvaram nota, e o banco gravou.
 - O cliente arquivado não aparece no seletor.
 - 575 testes passando; checagem independente sem problemas.
+
+**Depois:** commits 3cdd506 e 792dafe (as 4 decisões acima: EVO, duplicata, Equipe e robôs do Tracker). Testados no app com dados temporários, 588 testes passando, checagem independente sem nada grave.
 
 ## O que fiz durante a noite
 
