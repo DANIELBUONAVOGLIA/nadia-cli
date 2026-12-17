@@ -30,6 +30,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - peça que volta e é publicada de novo mantém a data da **primeira** publicação;
   - deixei de fora a proteção contra abrir o app dentro de outro site (`X-Frame-Options`), porque o Chatwoot pode abrir o Helix dentro dele;
   - o botão "Nova senha" da Equipe vale também para outro admin (nunca para a própria conta, que troca pelo perfil).
+- [ ] **Fotos de referência do Gerador de imagem:** quando a geração dá certo, a foto enviada como referência fica guardada no servidor; quando falha, é apagada. Para decidir: por quanto tempo guardar (LGPD). Antes, confirmar se o nadia-service volta a ler esse arquivo depois.
 - [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
   - as telas Central e Pessoal;
   - se a Ana tem acesso ao Tracker;
@@ -75,6 +76,10 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Redefinir a senha pelo link do e-mail** encerra todas as sessões do usuário, inclusive no celular.
 - [ ] **nadia-service, Conteúdo:** tirar uma peça de "Agendado" agora cancela o horário (`ScheduleSlot.cancelledAt`). O serviço precisa conferir isso antes de publicar, senão publica uma peça que saiu da agenda.
 - [ ] **Quiz público:** o WhatsApp agora precisa ter DDD (10 a 13 dígitos) e o envio até 32 KB. Conferir se o formulário do quiz manda nesse formato.
+- [ ] **Chatwoot:** conferir os endereços (`chatwootBaseUrl` de cada cliente e `CHATWOOT_BASE_URL`). O app agora só segue redirecionamento para o mesmo endereço (de http para https). Se o endereço salvo redireciona para outro, o teste de conexão avisa e as chamadas falham.
+- [ ] **Tracker e nadia-service:** na mensagem do WhatsApp, `{{code}}` sem "ref" antes agora vira "(ref: CÓDIGO)". O nadia-service precisa ler "ref CÓDIGO" para atribuir a conversa ao link. Mensagens antigas com `{{code}}` sem "ref" continuam sem atribuição.
+- [ ] **Orion, regras genéricas:** em Configurar › Regras, regras só com o tipo da operação ("PIX", "PIX - RECEBIDO") aparecem com o aviso amarelo "Genérica". Elas pegam o Pix de qualquer pessoa. Pausar as que não fazem sentido; os padrões que elas já ensinaram ficam em Padrões e podem ser excluídos lá.
+- [ ] **Orion, Insights:** o alerta de margem agora dispara abaixo de 15% (antes 10%), a mesma meta do P&L.
 - [ ] **Manuais:** os 3 da Manifesto vão para a pasta do cliente no servidor junto com o deploy. Um manual genérico, sem dados de cliente, está no repositório em `docs/MANUAL.md`.
 
 ## 3. Pontos menores
@@ -97,6 +102,12 @@ Do segundo teste (17/12), ficaram (nenhum vaza dado nem quebra tela):
 - EVO: a origem "Modalidade EVO" vale só para imports novos.
 - Conteúdo: falha de banco ao ler a sessão aparece como "Sessão expirada".
 - Orion: se o lançamento original de uma duplicata for apagado direto no banco, o aviso some sozinho, mas o resumo do mês só muda no próximo recálculo.
+
+Do terceiro teste (17/12, noite), ficaram (nenhum vaza dado nem quebra tela):
+- CRM: tirar um lead de Ganho e devolver na virada do mês (30/11 → 01/12) conta como fechamento novo de quem moveu, no mês novo. No mesmo mês, fica com quem fechou.
+- CRM: o botão Novo Lead não avisa telefone repetido (o CSV e a Prospecção avisam). Já era assim.
+- Duas chamadas internas do chat do Orion dão erro 500 com sessão vencida, mas só por chamada direta: as telas mandam para o login antes.
+- O login devolve o token da sessão no corpo da resposta. Sem o plugin de token, ele não serve como cookie.
 
 ## 4. Fora do meu alcance
 
@@ -131,6 +142,48 @@ Commits d39d6bf, 1d2e494, 65f56fe, b30d89e, 107877d, 583c1db, 41f4530, 2478000 e
   - 19 telas com admin, SDR e Visualizador, sem erro e sem rolagem lateral;
   - o fluxo de descarte de upload completo;
 - cada commit com uma checagem independente: nenhum problema grave no app. No script de telefones, ela achou formatos que seriam gravados errado (dois números, ramal, "11900001111.0" do Excel). Corrigi nos commits seguintes, até a última checagem não achar nada novo.
+
+## Terceiro teste de ponta a ponta (17/12, noite)
+
+Pedido: "Quero helix inteiro ajustado e testado". Commits cd1ea00 a f06adae no PR #15.
+
+**Como foi:** quatro testadores independentes, um por área:
+- Conteúdo e Tracker;
+- CRM;
+- Orion e Pessoal;
+- transversal: login, sessões, os 4 papéis em 54 telas, 91 ações chamadas direto e 170 visitas a 1280 e 390 px.
+
+**Resultado:** nenhum problema grave (Blocker), 11 importantes (Major) e cerca de 29 menores. Corrigi todos. O transversal só achou pontos menores: login, sessões, papéis e isolamento entre clientes aguentaram todas as tentativas, inclusive com cookie forjado. Os totais do P&L, do Fluxo e do Pessoal bateram ao centavo com a conta feita à mão.
+
+**O que mudou para quem usa:**
+- **Conteúdo:**
+  - o modal mostra o carrossel inteiro, com setas e "Arte 2 de 3";
+  - o Novo Post pergunta antes de descartar o que foi digitado e aceita arrastar o arquivo;
+  - trocar a arte apaga a antiga, se nada mais usa;
+  - editar uma peça que outra pessoa mudou é recusado com aviso.
+- **Tracker:** `oi {{code}} quero saber` vira `oi (ref: ABC123) quero saber`.
+- **CRM:**
+  - o valor do Novo Lead aceita "1.234,56" e mostra "= R$ 1.234,56";
+  - a prospecção não cria o mesmo lead duas vezes;
+  - a regex das Automações vale como uma expressão só;
+  - a comissão mostra "definir no lead" quando falta o tipo.
+- **Orion e Pessoal:**
+  - no extrato do BB, a descrição mostra quem pagou;
+  - "Pix - Recebido" sozinho não vira regra;
+  - o aviso de receita em dobro só aparece quando faz sentido;
+  - no Pessoal, a paginação não perde lançamentos, os rótulos estão certos, o import mostra as linhas recusadas, há botão "Ver" e a tela cabe no celular.
+- **Para todos:**
+  - "Sessão expirada" em vez de tela branca;
+  - página 404 e de erro em português, com "Voltar ao início";
+  - SDR e Designer só recebem os nomes de quem trabalha nos seus clientes;
+  - senha longa com a mensagem certa;
+  - nome sem caracteres invisíveis, na Conta e na Equipe.
+
+**Como conferi:**
+- cada commit passou por uma checagem independente; o que ela achou foi corrigido no commit seguinte, até a última sair limpa;
+- 650 testes automáticos passando e checagem de tipos limpa;
+- 37 checagens no app rodando, todas OK, com dados de teste apagados depois;
+- build de produção ok. No servidor de produção, 78 telas (admin a 1440 e 390 px; SDR, Designer e Visualizador a 390 px) sem erro, sem erro no console e sem rolagem lateral.
 
 ## Segundo teste de ponta a ponta (17/12)
 
