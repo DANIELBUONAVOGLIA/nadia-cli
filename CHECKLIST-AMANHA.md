@@ -15,11 +15,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Valores das regras de comissão:** `COMMISSION_RULES` e, se quiser regras por SDR, `COMMISSION_RULES_BY_USER`.
 - [x] **Leads importados por CSV como "Fechado — Ganho":** você decidiu que não contam na comissão. A importação agora avisa quantos entraram assim.
 - [x] **Peça aprovada sem data:** você decidiu manter em "Agendado" com o selo amarelo "Sem data".
-- [ ] **Cliente arquivado.** Hoje as regras se contradizem:
-  - o SDR vinculado continua vendo e movendo os leads;
-  - o admin vê esses leads em "Todos os clientes", mas recebe "Acesso negado" ao mover.
-
-  Decidir: arquivar tira o acesso, ou só esconde o cliente do seletor? Depois eu alinho as três checagens.
+- [x] **Cliente arquivado:** você decidiu que arquivar só tira o cliente do seletor. Feito no commit 936f7ea: o admin volta a mover e anotar os leads dele, e o SDR vinculado continua como antes. Um SDR que também tem um cliente ativo não vê os leads do arquivado no Kanban, porque não tem a visão "Todos".
 - [x] **Chat de classificação do Orion:** feito. Ao escolher o setor, o chat mostra as categorias do setor e as gerais, as de transferência à parte e a opção de custo compartilhado.
 - [ ] **"Modalidades do EVO"** em Configurar › Setores são gravadas, mas nada as usa. Decidir: ligar o recebível do EVO ao setor por elas, ou tirar o campo.
 - [ ] **Possível duplicata no Orion.** O lançamento sai do P&L e do Fluxo de caixa; agora a importação avisa quando isso acontece. Só que o Orion não tem botão para dispensar a marcação (existe só em `/pessoal`). Hoje é raro, porque só a organização pessoal cria lançamento manual. Decidir se quer o botão em Transações.
@@ -101,6 +97,11 @@ Commits 69a0af8, 9aecd27 e 7aabec0 no PR #15:
   - nomes com letras fora do português, como "Žofia", deixaram de ser achados; voltaram;
   - no chat do Orion, depois de "Ignorar" o painel aberto podia mandar uma categoria escondida; agora ele fecha;
 - uma checagem de 9aecd27: nada grave. Ela apontou um caso extremo: uma busca feita só com um sinal de acento solto mostrava todos os leads. Corrigi no commit 7aabec0, com teste automático, e conferi no app.
+
+**Depois:** commit 936f7ea (cliente arquivado).
+- Testado no app com um cliente de teste arquivado: admin e SDR moveram o lead e salvaram nota, e o banco gravou.
+- O cliente arquivado não aparece no seletor.
+- 575 testes passando; checagem independente sem problemas.
 
 ## O que fiz durante a noite
 
