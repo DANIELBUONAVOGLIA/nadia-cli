@@ -29,7 +29,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - lead criado já como **Ganho** pelo botão Novo Lead agora conta na comissão de quem criou. O CSV continua fora, como você decidiu;
   - peça que volta e é publicada de novo mantém a data da **primeira** publicação;
   - deixei de fora a proteção contra abrir o app dentro de outro site (`X-Frame-Options`), porque o Chatwoot pode abrir o Helix dentro dele;
-  - modalidades como "Pilates" e "Pilates Kids" em setores diferentes: um recebível de "Pilates Kids" cita as duas, então fica para classificar à mão.
+  - o botão "Nova senha" da Equipe vale também para outro admin (nunca para a própria conta, que troca pelo perfil).
 - [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
   - as telas Central e Pessoal;
   - se a Ana tem acesso ao Tracker;
@@ -43,7 +43,8 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 ## 2. Antes de publicar (deploy)
 
 - [ ] **Ordem dos PRs:** do #1 ao #15. A mesclagem depende do seu ok.
-- [ ] **Migrations:** `DATABASE_URL="$DIRECT_URL" npx prisma migrate deploy`. Testei as 26 migrations num banco vazio e todas rodaram.
+- [ ] **Migrations:** `DATABASE_URL="$DIRECT_URL" npx prisma migrate deploy`. Testei todas num banco vazio e rodaram.
+  - Duas são novas (17/12): ligam o aviso de duplicata do Orion ao lançamento original. Se o original for apagado, o aviso some sozinho. A primeira limpa antes os avisos que apontam para lançamentos que já não existem.
   - **Não usar `prisma migrate dev` nem `prisma db push` em produção.** O `schema.prisma` difere das migrations em detalhes (ON UPDATE de chaves estrangeiras, alguns defaults, um índice parcial que o schema não declara). Quase tudo já era assim antes. Com `migrate deploy` não há problema.
 - [ ] **Contatos duplicados do Chatwoot** (PR #7). Antes da migration, rodar:
   `select "clientId","chatwootContactId",count(*) from "Lead" where "chatwootContactId" is not null group by 1,2 having count(*)>1;`
@@ -61,9 +62,16 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Perfis do Orion:** se `CENTRAL_ACESSO_ENABLED=true` em produção, quem usa o Orion precisa de perfil na própria organização (PR #1).
 - [ ] **Extratos com coluna D/C** importados antes desta correção gravaram débitos como receita. Reimportar cria duplicatas, então a limpeza é manual: apagar os lançamentos desses imports e importar de novo.
 - [ ] **Políticas do banco** (PR #4): comparar `SELECT * FROM pg_policies WHERE tablename IN ('Lead','FollowUp');` com as migrations.
-- [ ] **Telefones de leads:** os novos são gravados só com dígitos (DDD + número, sem +55), como os que vêm do Chatwoot. Os antigos continuam como estão, e a busca acha os dois formatos. Se quiser padronizar os antigos, é uma limpeza única que posso preparar.
+- [ ] **Telefones de leads:** os novos são gravados só com dígitos (DDD + número, sem +55), como os que vêm do Chatwoot e agora também os da Prospecção. Para padronizar os antigos, depois do deploy:
+  - `npx tsx scripts/normalize-lead-phones.ts` só mostra quantos mudariam e alguns exemplos;
+  - `npx tsx scripts/normalize-lead-phones.ts --apply` grava. Pode rodar de novo sem problema;
+  - só grava o que tem forma de telefone. Texto com dois números, ramal, letras ou "11900001111.0" (vindo do Excel) fica como está e aparece como "revisar". Celular antigo sem o 9 também vai para "revisar";
+  - nos dois modos ele grava um CSV com o antes e o depois de cada lead, para conferir e, se preciso, desfazer. Esse arquivo tem telefones: apague depois de conferir.
+  - antes do `--apply`, dê uma olhada na lista do modo de mostrar: uma data, um CEP ou um CPF digitado só com espaços no campo de telefone (ex.: "25 05 2024") ainda pode passar como telefone.
+- [ ] **Migrations, contagem:** são 27 ao todo. Rodei todas do zero num banco vazio e passaram.
 - [ ] **Aviso conhecido no build:** "whole project traced (NFT)". Não quebra nada; o pacote de produção só fica maior.
 - [ ] **Trocar a senha agora encerra as outras sessões** do usuário (antes elas continuavam valendo). Quem trocou continua logado. Bom avisar a equipe.
+- [ ] **Sessão conferida no banco a cada acesso:** desliguei o cache da sessão no cookie. Antes, uma sessão encerrada ("Nova senha", desativar) ainda valia por até 5 minutos; agora cai na hora. Custa uma consulta rápida ao banco por acesso, o que as páginas já faziam.
 - [ ] **Redefinir a senha pelo link do e-mail** encerra todas as sessões do usuário, inclusive no celular.
 - [ ] **nadia-service, Conteúdo:** tirar uma peça de "Agendado" agora cancela o horário (`ScheduleSlot.cancelledAt`). O serviço precisa conferir isso antes de publicar, senão publica uma peça que saiu da agenda.
 - [ ] **Quiz público:** o WhatsApp agora precisa ter DDD (10 a 13 dígitos) e o envio até 32 KB. Conferir se o formulário do quiz manda nesse formato.
@@ -82,21 +90,47 @@ Corrigidos no commit 69a0af8:
 
 Ficaram:
 - Nome e telefone do lead não são editados na gaveta. O nome se edita no Inbox; o telefone vem do Chatwoot.
-- Arquivos enviados num modal cancelado ficam no disco.
+- Arquivo enviado no modal de Conteúdo fica no disco só se a pessoa fechar a aba do navegador com o modal aberto. Fechar o modal, cancelar ou trocar a arte apaga o que não foi usado.
 
 Do segundo teste (17/12), ficaram (nenhum vaza dado nem quebra tela):
-- Tracker: leitura chamada direto por quem não é admin dá erro 500 em vez de "sem acesso". A tela já esconde.
-- Chat do Orion: duas abas abrindo juntas podem criar duas sessões; duplicata cujo original foi apagado não é avisada no chat.
 - Transações no celular: a caixa de duplicata fica dentro da tabela, que rola de lado. O botão funciona.
-- EVO: a origem "Modalidade EVO" vale só para imports novos; import que falha no meio não reativa a conta.
+- EVO: a origem "Modalidade EVO" vale só para imports novos.
 - Conteúdo: falha de banco ao ler a sessão aparece como "Sessão expirada".
-- Equipe: não há botão "Gerar nova senha" para quem esqueceu (hoje é pelo "Esqueci a senha").
+- Orion: se o lançamento original de uma duplicata for apagado direto no banco, o aviso some sozinho, mas o resumo do mês só muda no próximo recálculo.
 
 ## 4. Fora do meu alcance
 
 - [ ] Revisão com o egm/elephant: só existe no seu Mac.
 
 ---
+
+## Depois do "Continua tocando" (17/12, tarde)
+
+Commits d39d6bf, 1d2e494, 65f56fe, b30d89e, 107877d, 583c1db, 41f4530, 2478000 e 55a964c no PR #15. Fechei os pontos menores que tinham ficado:
+- **Tracker:** quem não é admin recebe "sem acesso" em vez de erro 500.
+- **Chat do Orion:** duas abas abertas juntas usam a mesma sessão; sessão vazia não reabre.
+- **Duplicata do Orion:** se o original é apagado, o aviso some sozinho.
+- **EVO:**
+  - "Pilates Kids" vai para o setor dele, porque o nome mais longo ganha de "Pilates";
+  - import que falha no meio reativa a conta se algo entrou.
+- **Equipe:** botão "Nova senha". Ele gera uma senha temporária, encerra na hora as sessões da pessoa e apaga os links de redefinição pendentes.
+- **Conteúdo:** fechar o modal sem salvar, ou trocar a arte, apaga do servidor o arquivo que subiu e não foi usado. O servidor só apaga um arquivo do cliente ativo, enviado nas últimas 24 h, que nenhum post usa.
+- **Telefones:** script para padronizar os antigos (seção 2). A Prospecção e o Chatwoot gravam no mesmo formato.
+
+**Como conferi:**
+- cada item testado no app com dados de teste, apagados depois:
+  - **"Nova senha":** a senha antiga é recusada e a nova entra; a sessão antiga cai na hora;
+  - **descarte de arquivos:** 8 casos na rota (sem uso, em uso, antigo, outro cliente, visualizador, sem login, caminho inválido, URL absoluta); no navegador:
+    - fechar com Esc apaga;
+    - salvar mantém;
+    - trocar a arte e fechar apaga só a nova;
+    - upload que termina depois de fechar também é apagado;
+  - **script de telefones:** "+55 (11) 90000-1111", "5521988887777", "11.90000.1111", "(011) 3333-4444", "0800 123 4567" e "+1 (415) 555-0100" padronizados. Ficam como estão: dois números juntos, ramal, "11900001111.0" e telefone sem dígito. Uma segunda rodada não muda nada;
+- 631 testes automáticos passando, sem erro de tipos; as 27 migrations rodam do zero;
+- build de produção ok. No servidor de produção:
+  - 19 telas com admin, SDR e Visualizador, sem erro e sem rolagem lateral;
+  - o fluxo de descarte de upload completo;
+- cada commit com uma checagem independente: nenhum problema grave no app. No script de telefones, ela achou formatos que seriam gravados errado (dois números, ramal, "11900001111.0" do Excel). Corrigi nos commits seguintes, até a última checagem não achar nada novo.
 
 ## Segundo teste de ponta a ponta (17/12)
 
