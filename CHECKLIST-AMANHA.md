@@ -44,12 +44,18 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 ## 2. Antes de publicar (deploy)
 
 - [ ] **Ordem dos PRs:** do #1 ao #15. A mesclagem depende do seu ok.
-- [ ] **Migrations:** `DATABASE_URL="$DIRECT_URL" npx prisma migrate deploy`. Testei todas num banco vazio e rodaram.
-  - Duas são novas (17/12): ligam o aviso de duplicata do Orion ao lançamento original. Se o original for apagado, o aviso some sozinho. A primeira limpa antes os avisos que apontam para lançamentos que já não existem.
-  - **Não usar `prisma migrate dev` nem `prisma db push` em produção.** O `schema.prisma` difere das migrations em detalhes (ON UPDATE de chaves estrangeiras, alguns defaults, um índice parcial que o schema não declara). Quase tudo já era assim antes. Com `migrate deploy` não há problema.
-- [ ] **Contatos duplicados do Chatwoot** (PR #7). Antes da migration, rodar:
-  `select "clientId","chatwootContactId",count(*) from "Lead" where "chatwootContactId" is not null group by 1,2 having count(*)>1;`
-  Se houver duplicados, o índice novo não é criado.
+- [ ] **Migrations, na ordem.** Simulei o deploy num banco no estado de hoje, com quase 3 mil linhas: as 7 migrations novas rodaram em cerca de 2 s e os dados ficaram. Ao rodar em produção:
+  1. Backup do banco (`pg_dump`).
+  2. Rodar `scripts/checagens-pre-deploy.sql` **como superusuário**, não com o usuário do `DIRECT_URL`. Com ele, as tabelas com RLS (Lead, FollowUp, Conteúdo, cliques do Tracker) aparecem vazias e as consultas dizem "tudo certo" sem estar. Comando: `psql "<url de superusuário>" -v migrador=<usuário do DIRECT_URL> -f scripts/checagens-pre-deploy.sql`. Conferir:
+     - **A:** o usuário do `DIRECT_URL` precisa poder alterar Lead, Client, FinTransaction, FinMonthlySnapshot e LlmCallLog;
+     - **D1 precisa vir vazia.** Contato do Chatwoot repetido no mesmo cliente faz a migration `chatwoot_por_cliente` **falhar**. Eu tinha escrito que só deixava de criar o índice: estava errado. Se vier algo, juntar os leads repetidos antes;
+     - **D2, D3, D4:** anotar o que sair. São lançamentos e meses do Orion que mudam e precisam de recálculo depois.
+  3. `DATABASE_URL="$DIRECT_URL" npx prisma migrate deploy`. Só seguir se terminar em "All migrations have been successfully applied". Se der erro (P3018), **parar**: não fazer build nem reiniciar, porque o app antigo continua funcionando. Corrigir a causa, rodar `npx prisma migrate resolve --rolled-back <migration>` e rodar de novo.
+  4. Conferir se os índices novos existem: `select to_regclass('public."Lead_clientId_chatwootContactId_key"'), to_regclass('public."FinTransaction_accountId_fitId_key"');`. Se o segundo vier vazio, havia lançamentos repetidos (D2) e o índice ficou de fora sem aviso na tela. Tirar as cópias e rodar o SQL da migration `fitid_unico` à mão.
+  5. Recalcular os meses do Orion anotados em D3/D4.
+  6. `npx prisma generate`, `npm run build` e reiniciar. `npx prisma migrate status` deve responder "Database schema is up to date!".
+  - **Não usar `prisma migrate dev` nem `prisma db push` em produção.** O `schema.prisma` difere das migrations em detalhes (ON UPDATE de chaves estrangeiras, alguns defaults, um índice parcial que o schema não declara).
+  - Depois da migration, leads **sem cliente** podem repetir o mesmo contato do Chatwoot (antes o banco impedia). Só importa se o nadia-service ainda criar lead sem cliente.
 - [ ] **nadia-service** (não tenho acesso a ele):
   - (PR #7) não pode mais fazer `upsert`/`ON CONFLICT` só por `chatwootContactId`;
   - (PR #6) se ele junta `hashtags` à legenda, os posts da IA saem com hashtags repetidas;
