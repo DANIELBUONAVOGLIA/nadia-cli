@@ -86,11 +86,9 @@ Ficaram:
 
 Do segundo teste (17/12), ficaram (nenhum vaza dado nem quebra tela):
 - Tracker: leitura chamada direto por quem não é admin dá erro 500 em vez de "sem acesso". A tela já esconde.
-- Conta: atualizar o perfil com envio vazio dá erro 500 (só por chamada direta).
 - Chat do Orion: duas abas abrindo juntas podem criar duas sessões; duplicata cujo original foi apagado não é avisada no chat.
-- Transações: "Não é duplicata" não mostra erro se falhar; a caixa de duplicata fica cortada no celular.
+- Transações no celular: a caixa de duplicata fica dentro da tabela, que rola de lado. O botão funciona.
 - EVO: a origem "Modalidade EVO" vale só para imports novos; import que falha no meio não reativa a conta.
-- Quiz: envio sem tamanho declarado é lido inteiro antes da checagem de 32 KB.
 - Conteúdo: falha de banco ao ler a sessão aparece como "Sessão expirada".
 - Equipe: não há botão "Gerar nova senha" para quem esqueceu (hoje é pelo "Esqueci a senha").
 
@@ -108,13 +106,18 @@ Quatro testadores independentes passaram pelo app todo: CRM/Equipe/Agência, Con
   - Graves: nota do lead apagada quando duas pessoas salvavam juntas; sessões continuavam abertas depois de redefinir a senha.
   - Os 2 graves e os 11 importantes foram corrigidos. Dos pequenos, os que ficaram estão na seção 3.
 - **Nenhum dado de cliente** apareceu para quem não tem acesso, nem com cookie forjado. Nenhuma tela quebrou no celular.
-- **Commits** 1966d13 a 02d1ed2 no PR #15, cada um com uma checagem independente; o que a checagem achava eu corrigia no commit seguinte.
+- **Commits** 1966d13 a c1f09c6 no PR #15, cada um com uma checagem independente; o que a checagem achava eu corrigia no commit seguinte.
 - **Como conferi:**
   - cada correção testada no app com dados de teste, apagados depois;
-  - 620 testes automáticos passando, sem erro de tipos;
-  - build de produção ok;
+  - 626 testes automáticos passando, sem erro de tipos;
+  - build de produção da versão final (c1f09c6) ok;
   - servidor de produção com os 4 perfis (admin, SDR, Designer, Visualizador), todas as telas deles a 1280 e 390 px: nenhum erro, nenhuma rolagem lateral.
 - **Manual:** `docs/MANUAL.md` no repositório, e os 3 manuais da Manifesto atualizados.
+- **Depois, com o tempo que sobrou:**
+  - "Não é duplicata" agora avisa quando não consegue;
+  - o quiz para de ler envios acima de 32 KB, mesmo quando vêm em partes;
+  - Pessoal › Transações não dá mais erro com página ou mês inválido na URL.
+  Os três foram testados no app; o Pessoal, no build de produção.
 
 ## O que fiz hoje (depois das suas respostas)
 
