@@ -13,30 +13,22 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   Por isso **o Instagram não consegue baixar a imagem por `helix.getsaleshelix.com/uploads/...` hoje**. O nadia-service deve estar entregando a imagem de outro jeito. Se isso se confirmar, dá para fechar os uploads de vez: só quem está logado e tem acesso ao cliente veria o arquivo, sem quebrar a publicação. É uma mudança pequena. Não mexi porque você decidiu deixar como está.
   - Para decidir: confirmar como o nadia-service manda a imagem ao Instagram.
 - [ ] **Valores das regras de comissão:** `COMMISSION_RULES` e, se quiser regras por SDR, `COMMISSION_RULES_BY_USER`.
-- [ ] **Leads importados por CSV como "Fechado — Ganho" não entram na comissão.** O lead fica sem data e sem autor do fechamento, e o relatório busca pela data. Decidir:
-  - se esses leads devem contar;
-  - em que data;
-  - para quem.
-- [ ] **Aprovação do cliente leva a peça para "Agendado" sem data.** Pus um selo amarelo "Sem data" no card para a equipe ver que falta agendar. A outra opção é uma coluna nova, "Aprovado, aguardando agendamento", que deixaria "Agendado" só para peças com horário. Essa é uma mudança de fluxo.
+- [x] **Leads importados por CSV como "Fechado — Ganho":** você decidiu que não contam na comissão. A importação agora avisa quantos entraram assim.
+- [x] **Peça aprovada sem data:** você decidiu manter em "Agendado" com o selo amarelo "Sem data".
 - [ ] **Cliente arquivado.** Hoje as regras se contradizem:
   - o SDR vinculado continua vendo e movendo os leads;
   - o admin vê esses leads em "Todos os clientes", mas recebe "Acesso negado" ao mover.
 
   Decidir: arquivar tira o acesso, ou só esconde o cliente do seletor? Depois eu alinho as três checagens.
-- [ ] **Chat de classificação do Orion.** Os botões oferecem só setores. Faltam:
-  - custo compartilhado;
-  - transferência;
-  - categorias que valem para todos os setores.
-
-  Hoje isso só se faz pela tela Transações. Decidir se o chat deve oferecer.
+- [x] **Chat de classificação do Orion:** feito. Ao escolher o setor, o chat mostra as categorias do setor e as gerais, as de transferência à parte e a opção de custo compartilhado.
 - [ ] **"Modalidades do EVO"** em Configurar › Setores são gravadas, mas nada as usa. Decidir: ligar o recebível do EVO ao setor por elas, ou tirar o campo.
 - [ ] **Possível duplicata no Orion.** O lançamento sai do P&L e do Fluxo de caixa; agora a importação avisa quando isso acontece. Só que o Orion não tem botão para dispensar a marcação (existe só em `/pessoal`). Hoje é raro, porque só a organização pessoal cria lançamento manual. Decidir se quer o botão em Transações.
 - [ ] **Equipe:** a tela não cria nem configura Designer e Visualizador de cliente. O código diz que isso é escopo do MVP: hoje se faz por SQL.
 - [ ] **Tracker:**
-  - telefone do WhatsApp sem o 55 é aceito e gera link inválido. Não completo sozinho porque "12…" pode ser DDD 12 ou um número dos EUA;
-  - pré-visualização de link (robô do WhatsApp e de redes sociais) ainda conta como clique quando usa GET. O HEAD já não conta;
-  - campanha não pode ser renomeada, pausada nem arquivada pela tela;
-  - "UTM Source" é só um rótulo e não entra no redirecionamento.
+  - [x] campanha: renomear, pausar, reativar e arquivar pela tela. Campanha pausada ou arquivada desliga os links dela; reativar volta tudo como estava;
+  - [x] telefone sem o 55: a tela agora avisa. Não completo sozinho porque "12…" pode ser DDD 12 ou um número de outro país;
+  - [ ] pré-visualização de link (robô do WhatsApp e de redes sociais) ainda conta como clique quando usa GET. O HEAD já não conta;
+  - [ ] "UTM Source" é só um rótulo e não entra no redirecionamento.
 
 ## 2. Antes de publicar (deploy)
 
@@ -63,21 +55,52 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Aviso conhecido no build:** "whole project traced (NFT)". Não quebra nada; o pacote de produção só fica maior.
 - [ ] **Trocar a senha agora encerra as outras sessões** do usuário (antes elas continuavam valendo). Quem trocou continua logado. Bom avisar a equipe.
 
-## 3. Pontos menores que ficaram (sem urgência)
+## 3. Pontos menores
 
-- Inbox com o Chatwoot fora do ar mostra "Sem mensagens nesta conversa" em vez de avisar a falha.
-- A busca do Kanban não ignora acentos ("LUCIA" não acha "Lúcia"), e `%` e `_` funcionam como curinga.
-- Na gaveta do lead não dá para editar nome, telefone e valor.
-- O servidor aceita follow-up com data no passado (a tela bloqueia).
-- `/api/uploads` confia no tipo de arquivo declarado. Não executa nada, porque o arquivo é servido com `nosniff`. Arquivos enviados num modal cancelado ficam no disco.
-- No CSV de leads, um registro com quebra de linha dentro de aspas faz o número das linhas seguintes ficar deslocado na mensagem de erro.
-- Em Transações, "Alterar" numa linha de setor desativado abre com o setor em branco.
+Corrigidos no commit 69a0af8:
+- o Inbox e a conversa do lead avisam quando o Chatwoot não responde;
+- a busca do Kanban ignora acentos ("LUCIA" acha "Lúcia"), e `%` e `_` são texto comum;
+- a gaveta do lead permite editar o valor estimado;
+- o servidor recusa follow-up com data no passado;
+- o upload confere o tipo real do arquivo pelo conteúdo;
+- o CSV de leads mostra a linha certa mesmo com quebra de linha dentro de aspas;
+- em Transações, "Alterar" numa linha de setor desativado abre com esse setor.
+
+Ficaram:
+- Nome e telefone do lead não são editados na gaveta. O nome se edita no Inbox; o telefone vem do Chatwoot.
+- Arquivos enviados num modal cancelado ficam no disco.
 
 ## 4. Fora do meu alcance
 
 - [ ] Revisão com o egm/elephant: só existe no seu Mac.
 
 ---
+
+## O que fiz hoje (depois das suas respostas)
+
+Commits 69a0af8, 9aecd27 e 7aabec0 no PR #15:
+- os pontos menores da seção 3;
+- o chat do Orion completo;
+- as campanhas no Tracker;
+- o aviso de leads "Ganho" importados por CSV.
+
+**Como conferi:**
+- 574 testes automáticos passando, sem erro de tipos;
+- cada item testado no navegador com dados temporários, que depois apaguei:
+  - **busca:** "LUCIA" acha "Lúcia";
+  - **follow-up:** data passada recusada, nada gravado;
+  - **Chatwoot fora do ar:** aviso na gaveta e no Inbox;
+  - **CSV:** linha 6 apontada certo; aviso de Ganho;
+  - **chat do Orion:** custo compartilhado e transferência gravados certos no banco;
+  - **campanha:** pausada → link responde 404; reativada → volta a redirecionar;
+  - **upload:** arquivo falso recusado;
+  - **celular (390 px):** telas novas sem rolagem lateral.
+- build de produção ok, e teste rápido no servidor de produção (3 perfis, telas mexidas): sem erro e sem rolagem lateral;
+- uma checagem independente do commit: nada grave, 3 detalhes que corrigi no commit 9aecd27:
+  - busca muito ampla (mais de 5 mil nomes) cortava resultados; agora volta à busca antiga;
+  - nomes com letras fora do português, como "Žofia", deixaram de ser achados; voltaram;
+  - no chat do Orion, depois de "Ignorar" o painel aberto podia mandar uma categoria escondida; agora ele fecha;
+- uma checagem de 9aecd27: nada grave. Ela apontou um caso extremo: uma busca feita só com um sinal de acento solto mostrava todos os leads. Corrigi no commit 7aabec0, com teste automático, e conferi no app.
 
 ## O que fiz durante a noite
 
