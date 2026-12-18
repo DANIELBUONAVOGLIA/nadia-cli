@@ -191,7 +191,7 @@ Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe346
 
 ## Sétimo teste de ponta a ponta (18/12, madrugada)
 
-Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 28fa5fe no PR #15.
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 14d39b7 no PR #15.
 
 **Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
 - regressão do app inteiro (448 telas abertas, computador e celular);
@@ -256,6 +256,10 @@ A revisão dessas 3 correções não achou nada importante. Em 28fa5fe, a mensag
 - o visualizador não vê o motivo do Zernio em lugar nenhum.
 
 Dados de teste apagados.
+
+**Regressão no build final (28fa5fe):** 33 telas com 4 papéis (admin, SDR, designer, visualizador), no computador e no celular. 248 abriram sem erro, sem tela estourada e sem texto em inglês. As 16 restantes deram 404: são a Central e o Pessoal, desligados nesse servidor de teste e testados antes no outro. O visualizador cai em "sem acesso" onde deve. A prévia do CSV com a coluna Valor cabe no celular.
+
+**Manual (14d39b7):** explica que a conta do Zernio fica em um cliente só e a mensagem "A arte não é deste cliente.". O mesmo entrou no Manual Completo. Os PDFs do SalesHelix e do Completo foram gerados de novo.
 
 **Modo standalone (o que o `start.sh` usa):** testei o `node server.js` do build de 2671ab5 com os arquivos estáticos e o `public` copiados, como o script faz. As 15 telas principais abriram com o CSS, sem erro no console e sem arquivo faltando. Os uploads abrem com login, e sem login vão para a tela de login. No servidor, o script espera o `server.js` em `.next/standalone/saleshelix-app/`. Aqui ele saiu direto em `.next/standalone/`, porque depende de onde o Next acha a raiz do projeto. Se depois do build o script disser que o app não respondeu, confira primeiro esse caminho.
 
