@@ -30,8 +30,8 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - peça que volta e é publicada de novo mantém a data da **primeira** publicação;
   - deixei de fora a proteção contra abrir o app dentro de outro site (`X-Frame-Options`), porque o Chatwoot pode abrir o Helix dentro dele;
   - o botão "Nova senha" da Equipe vale também para outro admin (nunca para a própria conta, que troca pelo perfil).
-- [x] **Zernio:** respondido. É o serviço que a NADIA usa, fora do Helix, para publicar e agendar no Instagram (reels, posts, stories) e responder avaliações do Google Business pela API oficial. O Helix não fala com ele. Entrou no Manual (capítulo 12) e nos manuais da Manifesto, Completo e da Ana.
-  - [ ] **Para decidir:** a publicação automática do Helix espera a aprovação da Meta (App Review). O Zernio já publica pela API oficial. Dá para o Helix publicar a peça agendada pelo Zernio, e marcar "Publicado" sozinho, sem esperar a Meta. É uma função nova.
+- [x] **Zernio:** respondido. É o serviço que a NADIA usa para publicar e agendar no Instagram (reels, posts, stories) e responder avaliações do Google Business pela API oficial. Agora o Helix também publica por ele (abaixo). Entrou no Manual (capítulo 12) e nos manuais da Manifesto, Completo e da Ana.
+  - [x] **Feito: o Helix publica pelo Zernio** (você disse "Sim"). A peça agendada sai sozinha no horário pelo Zernio e passa para Publicado quando ele confirma, sem esperar a Meta. Para ligar em produção, ver "Publicação pelo Zernio" na seção 2.
   - [ ] **Para conferir na NADIA:** o WhatsApp do Manifesto também está conectado no Zernio (você confirmou). Falta saber para que ela usa: o atendimento que chega ao Helix continua pela Evolution e pelo Chatwoot.
 - [ ] **Fotos de referência do Gerador de imagem:** quando a geração dá certo, a foto enviada como referência fica guardada no servidor; quando falha, é apagada. Para decidir: por quanto tempo guardar (LGPD). Antes, confirmar se o nadia-service volta a ler esse arquivo depois.
 - [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
@@ -47,7 +47,14 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 ## 2. Antes de publicar (deploy)
 
 - [ ] **Ordem dos PRs:** do #1 ao #15. A mesclagem depende do seu ok.
-- [ ] **Migrations, na ordem.** Simulei o deploy num banco no estado de hoje, com quase 3 mil linhas: as 7 migrations novas rodaram em cerca de 2 s e os dados ficaram. Ao rodar em produção:
+- [ ] **Publicação pelo Zernio (função nova):**
+  1. A migration `20261218010000_zernio_publicacao` vai junto com as outras: só cria colunas vazias (2 em Client, 3 em ContentPost). Nada muda até o passo 2.
+  2. Pôr `ZERNIO_API_KEY` em `/opt/helix/secrets/helix.env` (a chave da conta do Zernio; a NADIA sabe qual é) e reiniciar o Helix. Sem ela, tudo continua no modo assistido de hoje.
+  3. Em Configurações › Clientes › Manifesto › **Publicação pelo Zernio**: Carregar contas do Zernio, escolher o @ do Instagram da Manifesto e Salvar conta. Só os clientes com conta escolhida publicam pelo Zernio.
+  4. **Combinar com a NADIA antes de ligar:** se ela também agenda no Zernio as peças que estão no Helix, a mesma peça sai duas vezes. Peça do Helix: só o Helix agenda. O que a NADIA cria por fora (stories do dia, respostas do Google) continua com ela.
+  5. **nadia-service, `/content/schedule`:** com o Zernio ligado, o Helix não avisa mais o serviço ao agendar. Só avisa quando o Zernio recusa a peça (ela fica agendada no modo assistido). Se essa peça depois for agendada de novo e for pelo Zernio, o Helix não cancela o aviso antigo. Conferir na NADIA o que esse job faz: se só lembra a equipe, tudo bem; se publica, a peça pode sair duas vezes.
+  6. **Primeiro teste real:** uma peça simples para daqui a 10 minutos. Conferir que aparece agendada no Zernio, esperar sair no Instagram, abrir Conteúdo e ver a peça em Publicado. Depois testar Cancelar numa outra peça e ver que ela some do Zernio.
+- [ ] **Migrations, na ordem.** Simulei o deploy num banco no estado de hoje, com quase 3 mil linhas: as 7 migrations novas rodaram em cerca de 2 s e os dados ficaram (a oitava, do Zernio, veio depois e só cria colunas vazias). Ao rodar em produção:
   1. Backup do banco (`pg_dump`).
   2. Rodar `scripts/checagens-pre-deploy.sql` **como superusuário**, não com o usuário do `DIRECT_URL`. Com ele, as tabelas com RLS (Lead, FollowUp, Conteúdo, cliques do Tracker) aparecem vazias e as consultas dizem "tudo certo" sem estar. Comando: `psql "<url de superusuário>" -v migrador=<usuário do DIRECT_URL> -f scripts/checagens-pre-deploy.sql`. Conferir:
      - **A:** o usuário do `DIRECT_URL` precisa poder alterar Lead, Client, FinTransaction, FinMonthlySnapshot e LlmCallLog;
@@ -82,7 +89,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - só grava o que tem forma de telefone. Texto com dois números, ramal, letras ou "11900001111.0" (vindo do Excel) fica como está e aparece como "revisar". Celular antigo sem o 9 também vai para "revisar";
   - nos dois modos ele grava um CSV com o antes e o depois de cada lead, para conferir e, se preciso, desfazer. Esse arquivo tem telefones: apague depois de conferir.
   - antes do `--apply`, dê uma olhada na lista do modo de mostrar: uma data, um CEP ou um CPF digitado só com espaços no campo de telefone (ex.: "25 05 2024") ainda pode passar como telefone.
-- [ ] **Migrations, contagem:** são 27 ao todo. Rodei todas do zero num banco vazio e passaram.
+- [ ] **Migrations, contagem:** são 28 ao todo (8 novas neste PR). Rodei todas do zero num banco vazio e passaram.
 - [ ] **Aviso conhecido no build:** "whole project traced (NFT)". Não quebra nada; o pacote de produção só fica maior.
 - [ ] **Trocar a senha agora encerra as outras sessões** do usuário (antes elas continuavam valendo). Quem trocou continua logado. Bom avisar a equipe.
 - [ ] **Sessão conferida no banco a cada acesso:** desliguei o cache da sessão no cookie. Antes, uma sessão encerrada ("Nova senha", desativar) ainda valia por até 5 minutos; agora cai na hora. Custa uma consulta rápida ao banco por acesso, o que as páginas já faziam.
@@ -158,11 +165,29 @@ Do sexto teste (18/12), ficaram (nenhum vaza dado nem quebra tela):
 - Busca por telefone com DDD 55 (RS) e número parcial ("055 99999") não acha; com o número completo acha.
 - Card do contato: depois de "Etiquetas indisponíveis agora.", as etiquetas voltam ao reabrir a conversa (não há botão de tentar de novo).
 
+Da publicação pelo Zernio (18/12), ficaram (nenhum vaza dado nem publica duas vezes):
+- A conferência roda quando alguém abre o Conteúdo, com qualquer papel. Se ninguém abrir, a peça publicada continua em Agendado no Helix até a próxima abertura.
+- Peça que sai pelo Zernio não dispara aviso de etapa (os avisos são só das aprovações).
+- Vídeo vai inteiro para a memória do servidor ao subir para o Zernio (até 100 MB).
+- O aviso que aparece logo depois de agendar some quando a peça muda de coluna. O selo "Zernio: ver" no cartão e o motivo dentro da peça continuam.
+- O aviso "Calling client.query() when the client is already executing a query" no log vem de dentro do Prisma 7 com o adaptador do Postgres. Não muda resultado; some quando o Prisma corrigir.
+
 ## 4. Fora do meu alcance
 
 - [ ] Revisão com o egm/elephant: só existe no seu Mac.
 
 ---
+
+## Publicação pelo Zernio (18/12, madrugada)
+
+Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe3467b e b5566b9 no PR #15.
+
+- **Como funciona:** com a chave `ZERNIO_API_KEY` no servidor e a conta do Instagram escolhida em Configurações › Clientes, agendar uma peça sobe a arte e a legenda para o Zernio e cria o post agendado lá. No horário, o Zernio publica. Ao abrir o Conteúdo, o Helix confere e passa a peça para Publicado, com a data e o id reais do Instagram.
+- **Para não sair duas vezes nem ficar post solto:** cancelar, reagendar, mover ou marcar como publicada tira antes todo post da peça no Zernio (procura também pelo número da peça). Se a peça já saiu, o Helix recusa e avisa. Resposta perdida: a peça fica "Sem confirmação do Zernio" e o Helix procura de novo ao abrir o Conteúdo.
+- **Avisos na peça:** recusa, falha no horário, segurada, atrasada, apagada lá, sem confirmação. O cartão ganha o selo "Zernio: ver".
+- **Revisões:** quatro rodadas com revisor independente. A primeira achou 5 problemas importantes (resposta perdida, corridas, 404, contagem sem RLS); a segunda achou 2 (post de uma publicação anterior travava a peça; resposta perdida sem achar o post); a terceira, só pontos menores, também corrigidos. Todos testados.
+- **Testes:** 40 testes do Zernio, com um Zernio falso que perde respostas e sai do ar. Bateria inteira: 73 arquivos, 725 passaram. Na tela, com um Zernio falso local: escolher a conta, agendar, fila, cancelar, já saiu, publicado, falha, resposta perdida achada depois, peça republicada, mover tirando post solto, desligar com peça na fila, celular. Build de produção OK.
+- **Manuais:** `docs/MANUAL.md` (5.5, 11.2 e 12) e os 3 da Manifesto atualizados; os 4 PDFs gerados de novo.
 
 ## Sexto teste de ponta a ponta (18/12, madrugada)
 
