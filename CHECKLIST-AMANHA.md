@@ -33,7 +33,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [x] **Zernio:** respondido. É o serviço que a NADIA usa para publicar e agendar no Instagram (reels, posts, stories) e responder avaliações do Google Business pela API oficial. Agora o Helix também publica por ele (abaixo). Entrou no Manual (capítulo 12) e nos manuais da Manifesto, Completo e da Ana.
   - [x] **Feito: o Helix publica pelo Zernio** (você disse "Sim"). A peça agendada sai sozinha no horário pelo Zernio e passa para Publicado quando ele confirma, sem esperar a Meta. Para ligar em produção, ver "Publicação pelo Zernio" na seção 2.
   - [ ] **Para conferir na NADIA:** o WhatsApp do Manifesto também está conectado no Zernio (você confirmou). Falta saber para que ela usa: o atendimento que chega ao Helix continua pela Evolution e pelo Chatwoot.
-  - [ ] **Agendar peça que o cliente ainda não aprovou.** Admin e SDR conseguem agendar uma peça em qualquer etapa (Rascunho, Arte em Produção, Arquivado…). Antes isso só avisava a equipe; com o Zernio, a peça sai sozinha no Instagram sem passar pela aprovação do cliente. Fiz o mínimo: com o Zernio ligado, o app pergunta "Esta peça ainda não foi aprovada pelo cliente… Agendar mesmo assim?". Para decidir: deixar assim, ou só permitir agendar a partir de **Agendado** (peça aprovada) e de **Aprovação Cliente**. É uma mudança pequena.
+  - [ ] **Agendar peça que o cliente ainda não aprovou.** Admin e SDR conseguem agendar uma peça em qualquer etapa (Rascunho, Arte em Produção, Arquivado…). Antes isso só avisava a equipe; com o Zernio, a peça sai sozinha no Instagram sem passar pela aprovação do cliente. Fiz o mínimo: com o Zernio ligado, o app pergunta "Esta peça ainda não foi aprovada pelo cliente… Agendar mesmo assim?". Para decidir: deixar assim, ou só permitir agendar a partir de **Agendado** (peça aprovada) e de **Aprovação Cliente**. É uma mudança pequena. A revisão de segurança de 18/12 (manhã) apontou isso de novo como o ponto mais importante. A pergunta só existe na tela; quem chamar a ação direto pula a pergunta. Minha recomendação é travar no servidor.
 - [ ] **Fotos de referência do Gerador de imagem:** quando a geração dá certo, a foto enviada como referência fica guardada no servidor; quando falha, é apagada. Para decidir: por quanto tempo guardar (LGPD). Antes, confirmar se o nadia-service volta a ler esse arquivo depois.
 - [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
   - as telas Central e Pessoal;
@@ -190,7 +190,7 @@ Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe346
 
 ## Sétimo teste de ponta a ponta (18/12, madrugada)
 
-Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 3f95bb6 no PR #15.
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 28fa5fe no PR #15.
 
 **Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
 - regressão do app inteiro (448 telas abertas, computador e celular);
@@ -235,6 +235,20 @@ Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 3f95bb6
   - busca por nome com índice próprio;
   - na importação do Orion, buscar só os lançamentos que chegaram, para checar repetidos.
 - Tirar a revalidação depois de salvar notas pouparia muito, mas o botão "voltar" do navegador mostraria notas velhas e daria um falso "as notas mudaram". Deixei como está.
+
+**Revisão de segurança das mudanças da noite (18/12, manhã):** nada crítico. O agendamento sem aprovação está na seção 1, para você decidir. Corrigi 3 pontos menores em ae1e215:
+- a arte enviada ao Zernio só pode vir da pasta de posts do próprio cliente;
+- a mesma conta do Instagram não pode ficar ligada a dois clientes;
+- o cliente visualizador vê um aviso genérico no lugar do motivo cru do Zernio.
+
+Ficou de fora um caso raro: duas pessoas agendam a mesma peça juntas e, em seguida, o Zernio falha ao apagar o post repetido. Aí ele pode sair duas vezes. É o mesmo caso da corrida já registrada acima.
+
+A revisão dessas 3 correções não achou nada importante. Em 28fa5fe, a mensagem de conta repetida passou a dizer "(arquivado)" quando a conta está num cliente arquivado, porque esse cliente não aparece no seletor. Aceitei como estão:
+- o banco não impede a mesma conta em dois clientes; só o app checa. Dois admins salvando juntos poderiam passar, o que é muito raro;
+- o visualizador ainda vê o selo "Zernio: ver" na peça com problema, só sem o motivo;
+- arte com endereço fora do padrão recebe a mensagem "A arte não é deste cliente.", mesmo que o problema seja outro.
+
+**Modo standalone (o que o `start.sh` usa):** testei o `node server.js` do build de 2671ab5 com os arquivos estáticos e o `public` copiados, como o script faz. As 15 telas principais abriram com o CSS, sem erro no console e sem arquivo faltando. Os uploads abrem com login, e sem login vão para a tela de login. No servidor, o script espera o `server.js` em `.next/standalone/saleshelix-app/`. Aqui ele saiu direto em `.next/standalone/`, porque depende de onde o Next acha a raiz do projeto. Se depois do build o script disser que o app não respondeu, confira primeiro esse caminho.
 
 ## Sexto teste de ponta a ponta (18/12, madrugada)
 
