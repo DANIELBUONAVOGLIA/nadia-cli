@@ -30,6 +30,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - peça que volta e é publicada de novo mantém a data da **primeira** publicação;
   - deixei de fora a proteção contra abrir o app dentro de outro site (`X-Frame-Options`), porque o Chatwoot pode abrir o Helix dentro dele;
   - o botão "Nova senha" da Equipe vale também para outro admin (nunca para a própria conta, que troca pelo perfil).
+- [ ] **Zernio:** você citou junto das integrações (Instagram, WhatsApp, Chatwoot). Não achei nada com esse nome no código do Helix, no nadia-cli nem nos manuais. Me diga o que é e onde é usado, que eu incluo no Manual (capítulo 12, Integrações) ou aqui.
 - [ ] **Fotos de referência do Gerador de imagem:** quando a geração dá certo, a foto enviada como referência fica guardada no servidor; quando falha, é apagada. Para decidir: por quanto tempo guardar (LGPD). Antes, confirmar se o nadia-service volta a ler esse arquivo depois.
 - [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
   - as telas Central e Pessoal;
@@ -93,6 +94,25 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Orion, P&L depois do deploy:** saída pendente (sem setor) não é mais rateada entre os setores; fica na linha "Sem setor" até ser classificada. Os meses já calculados só mudam ao recalcular: em P&L, clique em **Recalcular mês** nos meses que têm pendentes.
 - [ ] **Orion, Conciliação:** a regra mudou. Ela casa primeiro o Pix com o nome de quem pagou, não casa cartão com Pix e deixa de fora transferência entre contas próprias. A lista "EVO sem crédito igual" de meses antigos pode mudar, para melhor.
 - [ ] **Orion, fatura do cartão:** na conta de cartão, CSV em que a compra vem positiva (Nubank) agora entra com o sinal certo. Se já importou uma fatura assim, use **Desfazer** no Histórico de importações e importe de novo.
+- [ ] **Pessoal, fatura do cartão em CSV:** agora usa a mesma regra do Orion (o sinal das compras é decidido pela linha de pagamento da fatura). Fatura de cartão importada **antes** no Pessoal pode ter entrado com as compras como entrada. Para achar, como superusuário:
+  ```sql
+  select i.id, a.name, i.filename, i."importedAt",
+         count(*) filter (where t.amount > 0) as positivos,
+         count(*) filter (where t.amount < 0) as negativos
+  from "FinImport" i
+  join "FinAccount" a on a.id = i."accountId"
+  join "FinTransaction" t on t."importId" = i.id
+  where a."organizationId" = '<PESSOAL_ORG_ID>' and a."isCreditCard" and i."sourceType" = 'CSV'
+  group by i.id, a.name, i.filename, i."importedAt"
+  having count(*) filter (where t.amount > 0) > count(*) filter (where t.amount < 0);
+  ```
+  Se vier alguma linha (o Pessoal não tem botão Desfazer), para cada `id`, num backup recente:
+  ```sql
+  delete from "FinChatMessage" where "transactionId" in (select id from "FinTransaction" where "importId" = '<id>');
+  delete from "FinTransaction" where "importId" = '<id>';
+  delete from "FinImport" where id = '<id>';
+  ```
+  e importar o arquivo de novo em Pessoal › Importar.
 - [ ] **Quiz público:** a resposta agora é só `{success:true}`, sem `leadId`. Conferir se o front do quiz não usa o `leadId`.
 - [ ] **Chatwoot, painel do contato:** campo apagado é gravado como texto vazio ("") no Chatwoot.
 - [ ] **Histórico do PR:** três imagens de teste entraram num commit (03c154d) e saíram no seguinte (88948f1). Continuam no histórico do PR, porque não reescrevo histórico. `public/uploads/` está no `.gitignore`.
@@ -128,11 +148,52 @@ Do quarto e do quinto teste (18/12, madrugada), ficaram (nenhum vaza dado nem qu
 - Chatwoot em http que redireciona para https em outra porta ou outro endereço não é seguido; o teste de conexão avisa.
 - Estorno de custo compartilhado: a entrada pode ir para uma categoria de despesa de um setor (abate o custo dele), mas não para o rateio.
 
+Do sexto teste (18/12), ficaram (nenhum vaza dado nem quebra tela):
+- Modelo de nicho: só o Kanban lê o modelo do cliente; as outras telas usam os nomes padrão das etapas, e o lead numa etapa escondida some do quadro. Nenhum cliente usa modelo hoje e não há tela para escolher um. Vira importante no dia em que alguém usar.
+- Orion: Desfazer que tira lançamentos de uma sessão cheia do chat (50) faz a próxima visita abrir uma sessão nova. O que já foi classificado fica.
+- Inbox: buscar "(11)" ou "+55" (menos de 3 dígitos) esvazia a lista, como o Manual diz.
+- Kanban: lead antigo com telefone gravado com máscara ("+55 (11) 9…") não é achado por um começo de número como "011 9000" (o Inbox acha). Rodar o script de telefones da seção 2 resolve.
+- Busca por telefone com DDD 55 (RS) e número parcial ("055 99999") não acha; com o número completo acha.
+- Card do contato: depois de "Etiquetas indisponíveis agora.", as etiquetas voltam ao reabrir a conversa (não há botão de tentar de novo).
+
 ## 4. Fora do meu alcance
 
 - [ ] Revisão com o egm/elephant: só existe no seu Mac.
 
 ---
+
+## Sexto teste de ponta a ponta (18/12, madrugada)
+
+Pedido: "Quero tudo testado e ajustado / Todas as funcoes / E o manual de uso" e os manuais em PDF com índice. Commits 55f7e5f a 1b04343 no PR #15.
+
+**Como foi:** quatro testadores independentes:
+- Conteúdo, Tracker, Pessoal e Comissão;
+- Gestão e conferência do Manual contra as telas;
+- Orion com extratos realistas;
+- CRM e Atendimento (Inbox, Attend, Follow-ups).
+
+**Resultado:** nenhum problema grave, 3 importantes e 24 menores, mais 16 diferenças entre o Manual e as telas. Todos corrigidos, menos os da seção 3.
+- **Importantes (corrigidos):**
+  - peça republicada voltava para Agendado com a data antiga;
+  - duas abas trocando a arte da mesma peça: a segunda apagava a troca da primeira sem aviso;
+  - no Inbox, o texto digitado numa conversa passava para a próxima conversa aberta (podia ir para o lead errado).
+- **Menores (corrigidos), entre outros:**
+  - Pessoal: fatura do cartão em CSV com o mesmo sinal do Orion, e tela **Contas** no próprio Pessoal;
+  - Orion: estorno numa conta coberta pelo EVO fica (antes sumia); **Desfazer** também apaga as perguntas do chat; sugestão do chat que abate custo aparece como "estorno de …";
+  - Painel do Attend com o Chatwoot fora do ar mostra "sem dados", não zeros;
+  - busca do Inbox sem acento e por telefone; nome de lead sem letra nem número recusado no Novo Lead e no CSV;
+  - datas no horário de Brasília (Analytics dos bots, campanhas do Tracker, históricos de importação).
+- **Manual:** capítulo novo **12. Integrações** (Chatwoot, WhatsApp, Instagram e o que fazer quando algo para).
+
+**Como conferi:**
+- cada correção testada no app com dados de teste, apagados depois;
+- 685 testes automáticos passando, sem erro de tipos;
+- `next build` de produção do último código ok; no servidor de produção, as telas do admin no computador e no celular, mais SDR e Visualizador no celular: nenhum erro e nenhuma rolagem lateral;
+- cada commit com uma checagem independente, e os achados corrigidos no seguinte.
+
+**Manuais em PDF** (capa, sumário com página e link, marcadores e "página N de M" no rodapé), enviados aqui na conversa:
+- Manual do SalesHelix (genérico, 47 páginas): o mesmo texto de `docs/MANUAL.md`;
+- Helix no Manifesto, Manual Completo e Manual da Ana: têm dados do cliente e **não** vão para o repositório. Guardar na pasta do cliente no servidor.
 
 ## Quarto e quinto testes de ponta a ponta (18/12, madrugada)
 
