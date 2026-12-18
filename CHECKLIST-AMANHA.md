@@ -66,7 +66,11 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - **`TRACKER_LINK_DOMAIN`**. Sem ela, o "Copiar link" do Tracker gera `link.getsaleshelix.com/SLUG`, mas o app não reconhece esse endereço e o visitante cai no login.
 - [ ] **Uploads grandes:** vídeos de até 100 MB agora chegam ao app (antes parava em 10 MB). Se houver nginx ou outro proxy na frente, o limite dele precisa permitir 100 MB. O túnel da Cloudflare no plano gratuito para em 100 MB.
 - [ ] **Trocar as senhas** que estiveram versionadas no git (PR #1).
-- [ ] **Perfis do Orion:** se `CENTRAL_ACESSO_ENABLED=true` em produção, quem usa o Orion precisa de perfil na própria organização (PR #1).
+- [ ] **Central de Acesso:** se `CENTRAL_ACESSO_ENABLED=true` em produção, o Orion e o Tracker passam a seguir os níveis da Central, **inclusive para você (Admin)**. No teste de produção, com a Central ligada e sem nível dado, o admin caiu em "Sem acesso" no Orion e no Tracker. Ordem:
+  1. conferir que as ferramentas ORION e TRACKER existem (`npx tsx prisma/seed-orion.ts` e `npx tsx prisma/seed-tracker.ts` cadastram; o do Orion também cria setores e categorias da Manifesto que faltarem). Sem elas, a tela avisa "Ferramenta não cadastrada na Central";
+  2. ligar a flag;
+  3. em Central › Usuários, provisionar você e quem usa o Orion/Tracker, cada um na própria organização, com o nível de cada ferramenta.
+  - Login (certo e errado) só vai para a Auditoria de quem tem perfil na Central.
 - [ ] **Extratos com coluna D/C** importados antes desta correção gravaram débitos como receita. Reimportar cria duplicatas, então a limpeza é manual: apagar os lançamentos desses imports e importar de novo.
 - [ ] **Políticas do banco** (PR #4): comparar `SELECT * FROM pg_policies WHERE tablename IN ('Lead','FollowUp');` com as migrations.
 - [ ] **Telefones de leads:** os novos são gravados só com dígitos (DDD + número, sem +55), como os que vêm do Chatwoot e agora também os da Prospecção. Para padronizar os antigos, depois do deploy:
@@ -86,6 +90,12 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Tracker e nadia-service:** na mensagem do WhatsApp, `{{code}}` sem "ref" antes agora vira "(ref: CÓDIGO)". O nadia-service precisa ler "ref CÓDIGO" para atribuir a conversa ao link. Mensagens antigas com `{{code}}` sem "ref" continuam sem atribuição.
 - [ ] **Orion, regras genéricas:** em Configurar › Regras, regras só com o tipo da operação ("PIX", "PIX - RECEBIDO") aparecem com o aviso amarelo "Genérica". Elas pegam o Pix de qualquer pessoa. Pausar as que não fazem sentido; os padrões que elas já ensinaram ficam em Padrões e podem ser excluídos lá.
 - [ ] **Orion, Insights:** o alerta de margem agora dispara abaixo de 15% (antes 10%), a mesma meta do P&L.
+- [ ] **Orion, P&L depois do deploy:** saída pendente (sem setor) não é mais rateada entre os setores; fica na linha "Sem setor" até ser classificada. Os meses já calculados só mudam ao recalcular: em P&L, clique em **Recalcular mês** nos meses que têm pendentes.
+- [ ] **Orion, Conciliação:** a regra mudou. Ela casa primeiro o Pix com o nome de quem pagou, não casa cartão com Pix e deixa de fora transferência entre contas próprias. A lista "EVO sem crédito igual" de meses antigos pode mudar, para melhor.
+- [ ] **Orion, fatura do cartão:** na conta de cartão, CSV em que a compra vem positiva (Nubank) agora entra com o sinal certo. Se já importou uma fatura assim, use **Desfazer** no Histórico de importações e importe de novo.
+- [ ] **Quiz público:** a resposta agora é só `{success:true}`, sem `leadId`. Conferir se o front do quiz não usa o `leadId`.
+- [ ] **Chatwoot, painel do contato:** campo apagado é gravado como texto vazio ("") no Chatwoot.
+- [ ] **Histórico do PR:** três imagens de teste entraram num commit (03c154d) e saíram no seguinte (88948f1). Continuam no histórico do PR, porque não reescrevo histórico. `public/uploads/` está no `.gitignore`.
 - [ ] **Manuais:** os 3 da Manifesto vão para a pasta do cliente no servidor junto com o deploy. Um manual genérico, sem dados de cliente, está no repositório em `docs/MANUAL.md`.
 
 ## 3. Pontos menores
@@ -111,15 +121,70 @@ Do segundo teste (17/12), ficaram (nenhum vaza dado nem quebra tela):
 
 Do terceiro teste (17/12, noite), ficaram (nenhum vaza dado nem quebra tela):
 - CRM: tirar um lead de Ganho e devolver na virada do mês (30/11 → 01/12) conta como fechamento novo de quem moveu, no mês novo. No mesmo mês, fica com quem fechou.
-- CRM: o botão Novo Lead não avisa telefone repetido (o CSV e a Prospecção avisam). Já era assim.
-- Duas chamadas internas do chat do Orion dão erro 500 com sessão vencida, mas só por chamada direta: as telas mandam para o login antes.
-- O login devolve o token da sessão no corpo da resposta. Sem o plugin de token, ele não serve como cookie.
+- (Os três que estavam aqui foram corrigidos depois: Novo Lead avisa telefone repetido, o chat do Orion responde "Sessão expirada" e o login não devolve mais o token.)
+
+Do quarto e do quinto teste (18/12, madrugada), ficaram (nenhum vaza dado nem quebra tela):
+- Conteúdo: carrossel com várias artes não é montado no Helix. A peça guarda uma arte (a capa), e as outras são montadas no Instagram. A tela e o Manual dizem isso. Montar carrossel no Helix é uma função nova, para decidir.
+- Chatwoot em http que redireciona para https em outra porta ou outro endereço não é seguido; o teste de conexão avisa.
+- Estorno de custo compartilhado: a entrada pode ir para uma categoria de despesa de um setor (abate o custo dele), mas não para o rateio.
 
 ## 4. Fora do meu alcance
 
 - [ ] Revisão com o egm/elephant: só existe no seu Mac.
 
 ---
+
+## Quarto e quinto testes de ponta a ponta (18/12, madrugada)
+
+Pedido: "Quero helix inteiro ajustado e testado" e usar o limite até as 11h. Commits ca00971 a 98df6b8 no PR #15.
+
+**Como foi:** sete testadores independentes:
+- Gestão: Visão Geral, Agência, AI Ops, Prospecção, Automações, Comissão e quiz;
+- Atendimento: Inbox, Attend, Follow-ups e Central;
+- auditoria de segurança, só lendo o código;
+- simulação do deploy das migrations num banco com dados;
+- regressão das correções do terceiro teste;
+- um "dia real" do CRM, com várias pessoas e abas ao mesmo tempo;
+- Orion com três meses de extratos realistas (BB, Itaú, Nubank conta e cartão, EVO).
+
+**Resultado:** 1 problema grave, 11 importantes e 51 menores. Todos corrigidos, menos os da seção 3.
+- **Grave (corrigido):** as telas da Central (usuários, organizações, auditoria) só conferiam ADMIN no layout, e o Next pode pular o layout numa navegação. Agora cada página confere.
+- **Importantes (corrigidos):**
+  - uma aba desatualizada desfazia um "Ganho" e trocava o valor sem aviso. Agora é recusada e mostra o valor atual;
+  - o Orion rateava entre os setores as saídas ainda não classificadas;
+  - a Conciliação trocava alunos de mensalidade igual, casava cartão com Pix e usava o mesmo Pix em dois meses;
+  - a fatura Nubank em CSV virava receita;
+  - na Inbox, a mensagem enviada sumia ao trocar de conversa;
+  - apagar um campo do contato mostrava "Salvo!" sem apagar;
+  - o Analytics do Attend misturava clientes;
+  - o mês e as datas do Attend e do AI Ops estavam no fuso errado;
+  - mais dois na simulação de deploy, que viraram as checagens da seção 2.
+- **Novidades que vieram dos testes:**
+  - mover para Perdido pede o motivo;
+  - estorno abate o custo do setor;
+  - botão **Desfazer** no Histórico de importações do Orion, para o extrato importado na conta errada.
+
+**Como conferi:**
+- cada correção testada no app com dados de teste, apagados depois:
+  - **quiz:** recusa texto invisível e dígitos repetidos, e o reenvio não mexe no lead manual;
+  - **Kanban:** o selo de follow-up aparece no card na hora e some ao perder o lead, com o motivo gravado. "1500,555" grava R$ 1.500,56. Valor mudado em outra tela é recusado e a tela mostra o atual;
+  - **Orion:** fatura Nubank na conta de cartão entrou com as compras como saída e o pagamento como transferência. O **Desfazer** apagou os 4 lançamentos, a importação e o mês;
+  - **celular:** Fluxo de caixa, AI Ops e Visão Geral a 390 px sem rolagem lateral;
+- 678 testes automáticos passando, sem erro de tipos;
+- cada commit com uma checagem independente, e os achados corrigidos no seguinte.
+
+**Depois, de madrugada (6300a08 a 98df6b8):** três rodadas de revisão do Orion, cada uma corrigida no commit seguinte, até a revisão aprovar:
+- estorno na fatura do cartão abate a despesa (antes virava receita no P&L);
+- a fatura em CSV guarda na conta o sinal das compras; juros, multa e "pagamento de boleto" não confundem;
+- conta de luz/telefone não vira pagamento de fatura, e "NET EMPRESA" ou "VIA INTERNET" (canal do banco) não viram conta de consumo;
+- Conciliação: Pix de aluno via Mercado Pago não é tratado como repasse do cartão; "Pix recorrente" não é cartão; o que casou com o mês vizinho aparece à parte;
+- Desfazer avisa quando outra importação cobre o mesmo período;
+- Follow-ups: lead reaberto volta para a agenda sem recarregar; `/attend` leva ao painel.
+
+**Teste em produção com a Central ligada** (build do último código):
+- 29 telas do admin no computador e no celular, mais SDR e Visualizador no celular: nenhum erro, nenhuma rolagem lateral; SDR e Visualizador não entram na Central;
+- Central pela tela: dar acesso ao Orion e ao Tracker liberou as duas; login certo, login errado e "Usuário criado" apareceram na Auditoria com o horário de Brasília;
+- dados de teste apagados depois.
 
 ## Depois do "Continua tocando" (17/12, tarde)
 
