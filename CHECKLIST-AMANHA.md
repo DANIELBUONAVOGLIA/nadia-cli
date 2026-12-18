@@ -33,6 +33,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [x] **Zernio:** respondido. É o serviço que a NADIA usa para publicar e agendar no Instagram (reels, posts, stories) e responder avaliações do Google Business pela API oficial. Agora o Helix também publica por ele (abaixo). Entrou no Manual (capítulo 12) e nos manuais da Manifesto, Completo e da Ana.
   - [x] **Feito: o Helix publica pelo Zernio** (você disse "Sim"). A peça agendada sai sozinha no horário pelo Zernio e passa para Publicado quando ele confirma, sem esperar a Meta. Para ligar em produção, ver "Publicação pelo Zernio" na seção 2.
   - [ ] **Para conferir na NADIA:** o WhatsApp do Manifesto também está conectado no Zernio (você confirmou). Falta saber para que ela usa: o atendimento que chega ao Helix continua pela Evolution e pelo Chatwoot.
+  - [ ] **Agendar peça que o cliente ainda não aprovou.** Admin e SDR conseguem agendar uma peça em qualquer etapa (Rascunho, Arte em Produção, Arquivado…). Antes isso só avisava a equipe; com o Zernio, a peça sai sozinha no Instagram sem passar pela aprovação do cliente. Fiz o mínimo: com o Zernio ligado, o app pergunta "Esta peça ainda não foi aprovada pelo cliente… Agendar mesmo assim?". Para decidir: deixar assim, ou só permitir agendar a partir de **Agendado** (peça aprovada) e de **Aprovação Cliente**. É uma mudança pequena.
 - [ ] **Fotos de referência do Gerador de imagem:** quando a geração dá certo, a foto enviada como referência fica guardada no servidor; quando falha, é apagada. Para decidir: por quanto tempo guardar (LGPD). Antes, confirmar se o nadia-service volta a ler esse arquivo depois.
 - [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
   - as telas Central e Pessoal;
@@ -77,7 +78,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
 - [ ] **Uploads grandes:** vídeos de até 100 MB agora chegam ao app (antes parava em 10 MB). Se houver nginx ou outro proxy na frente, o limite dele precisa permitir 100 MB. O túnel da Cloudflare no plano gratuito para em 100 MB.
 - [ ] **Trocar as senhas** que estiveram versionadas no git (PR #1).
 - [ ] **Central de Acesso:** se `CENTRAL_ACESSO_ENABLED=true` em produção, o Orion e o Tracker passam a seguir os níveis da Central, **inclusive para você (Admin)**. No teste de produção, com a Central ligada e sem nível dado, o admin caiu em "Sem acesso" no Orion e no Tracker. Ordem:
-  1. conferir que as ferramentas ORION e TRACKER existem (`npx tsx prisma/seed-orion.ts` e `npx tsx prisma/seed-tracker.ts` cadastram; o do Orion também cria setores e categorias da Manifesto que faltarem). Sem elas, a tela avisa "Ferramenta não cadastrada na Central";
+  1. conferir que as ferramentas ORION e TRACKER existem (`npx tsx prisma/seed-orion.ts` e `npx tsx prisma/seed-tracker.ts` cadastram). Sem elas, a tela avisa "Ferramenta não cadastrada na Central". O do Orion também cria os setores e as categorias da Manifesto que faltarem. **Corrigido esta noite:** antes ele desfazia o nome, a cor, as modalidades do EVO e o Ativo dos setores que já existiam, e recriava categoria renomeada. Agora setor que existe fica como está, e pode rodar de novo sem medo. Rodar de novo também troca o link do Orion e do Tracker no Início da Central para abrir na mesma aba;
   2. ligar a flag;
   3. em Central › Usuários, provisionar você e quem usa o Orion/Tracker, cada um na própria organização, com o nível de cada ferramenta.
   - Login (certo e errado) só vai para a Auditoria de quem tem perfil na Central.
@@ -115,16 +116,11 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   group by i.id, a.name, i.filename, i."importedAt"
   having count(*) filter (where t.amount > 0) > count(*) filter (where t.amount < 0);
   ```
-  Se vier alguma linha (o Pessoal não tem botão Desfazer), para cada `id`, num backup recente:
-  ```sql
-  delete from "FinChatMessage" where "transactionId" in (select id from "FinTransaction" where "importId" = '<id>');
-  delete from "FinTransaction" where "importId" = '<id>';
-  delete from "FinImport" where id = '<id>';
-  ```
-  e importar o arquivo de novo em Pessoal › Importar.
+  Se vier alguma linha, use **Desfazer** nessa importação em Pessoal › Importar (o botão entrou esta noite) e importe o arquivo de novo.
 - [ ] **Quiz público:** a resposta agora é só `{success:true}`, sem `leadId`. Conferir se o front do quiz não usa o `leadId`.
 - [ ] **Chatwoot, painel do contato:** campo apagado é gravado como texto vazio ("") no Chatwoot.
 - [ ] **Histórico do PR:** três imagens de teste entraram num commit (03c154d) e saíram no seguinte (88948f1). Continuam no histórico do PR, porque não reescrevo histórico. `public/uploads/` está no `.gitignore`.
+- [ ] **Manual da Manifesto, endereço do Conteúdo:** o Bloco 3 manda abrir o Conteúdo em `atlas.getsaleshelix.com`. Tudo o que ele descreve (esteira, "Na fila do Zernio", selo "Zernio: ver", Gestão de Clientes) está no app do Helix. Se o Atlas não for o mesmo app, trocar para `helix.getsaleshelix.com` → Conteúdo.
 - [ ] **Manuais:** os 3 da Manifesto vão para a pasta do cliente no servidor junto com o deploy. Um manual genérico, sem dados de cliente, está no repositório em `docs/MANUAL.md`.
 
 ## 3. Pontos menores
@@ -180,14 +176,43 @@ Da publicação pelo Zernio (18/12), ficaram (nenhum vaza dado nem publica duas 
 
 ## Publicação pelo Zernio (18/12, madrugada)
 
-Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe3467b e b5566b9 no PR #15.
+Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe3467b, b5566b9, 5c0a717, ef1fcdd, 62320d8, 7019b25, d9503fe, cec286f e 9e733e7 no PR #15.
 
 - **Como funciona:** com a chave `ZERNIO_API_KEY` no servidor e a conta do Instagram escolhida em Configurações › Clientes, agendar uma peça sobe a arte e a legenda para o Zernio e cria o post agendado lá. No horário, o Zernio publica. Ao abrir o Conteúdo, o Helix confere e passa a peça para Publicado, com a data e o id reais do Instagram.
 - **Para não sair duas vezes nem ficar post solto:** cancelar, reagendar, mover ou marcar como publicada tira antes todo post da peça no Zernio (procura também pelo número da peça). Se a peça já saiu, o Helix recusa e avisa. Resposta perdida: a peça fica "Sem confirmação do Zernio" e o Helix procura de novo ao abrir o Conteúdo.
 - **Avisos na peça:** recusa, falha no horário, segurada, atrasada, apagada lá, sem confirmação. O cartão ganha o selo "Zernio: ver".
-- **Revisões:** quatro rodadas com revisor independente. A primeira achou 5 problemas importantes (resposta perdida, corridas, 404, contagem sem RLS); a segunda achou 2 (post de uma publicação anterior travava a peça; resposta perdida sem achar o post); a terceira, só pontos menores, também corrigidos. Todos testados.
-- **Testes:** 40 testes do Zernio, com um Zernio falso que perde respostas e sai do ar. Bateria inteira: 73 arquivos, 725 passaram. Na tela, com um Zernio falso local: escolher a conta, agendar, fila, cancelar, já saiu, publicado, falha, resposta perdida achada depois, peça republicada, mover tirando post solto, desligar com peça na fila, celular. Build de produção OK.
+- **Revisões:** dez rodadas com revisor independente. A primeira achou 5 problemas importantes (resposta perdida, corridas, 404, contagem sem RLS); a segunda achou 2 (post de uma publicação anterior travava a peça; resposta perdida sem achar o post); da terceira em diante, só pontos menores, também corrigidos. Todos testados.
+- **Teste de ataque no app (sétimo teste, abaixo):** um testador tentou quebrar a publicação na tela e por chamadas diretas, com um Zernio falso que perde respostas. Achou 3 graves (resposta perdida + nova tentativa deixava dois posts lá; cancelar/mover/marcar publicado de peça "sem confirmação" seguiam com o post ainda lá; o mesmo com a conta do cliente desligada) e 4 importantes (capa do carrossel não ia; data da republicação; quem perdia a corrida recebia "sucesso"; agendar peça não aprovada). Todos corrigidos e conferidos por ele num segundo teste, que achou só uma corrida rara (1 em 40, a peça ficava ligada a um post apagado, sem sair duas vezes), também corrigida e conferida pelo revisor em todas as ordens possíveis. No terceiro teste (build de produção), 655 corridas entre reagendar, cancelar, mover e marcar publicado, sem nenhuma falha: nunca sobrou post solto, nunca dois posts esperando, nunca peça ligada a post apagado sem aviso. Sobraram só textos, corrigidos em 9e733e7.
+- **Testes:** 56 testes do Zernio, com um Zernio falso que perde respostas e sai do ar. Bateria inteira: 73 arquivos, 742 passaram. Na tela, com um Zernio falso local: escolher a conta, agendar, fila, cancelar, já saiu, publicado, falha, resposta perdida achada depois, peça republicada, mover tirando post solto, desligar com peça na fila, celular. Build de produção OK.
 - **Manuais:** `docs/MANUAL.md` (5.5, 11.2 e 12) e os 3 da Manifesto atualizados; os 4 PDFs gerados de novo.
+
+## Sétimo teste de ponta a ponta (18/12, madrugada)
+
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 4276b53 no PR #15.
+
+**Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
+- regressão do app inteiro (448 telas abertas, computador e celular);
+- Conteúdo com o Zernio, tentando quebrar a publicação (três rodadas, a última no build de produção);
+- Central de Acesso e Finanças Pessoais, com a Central ligada.
+
+**Resultado:**
+- **Regressão:** 1 importante e 5 menores, todos corrigidos (o Gerador de Imagem não rolava e não cabia no celular; tabela da Agência; sessão abandonada do chat do Orion; nota do P&L; e-mail em maiúsculas na Equipe; botão de automação sem teclado).
+- **Zernio:** ver a seção acima.
+- **Central e Pessoal:** a segurança aguentou tudo (não-admins, cookie de org trocado, chamadas diretas, nível Leitura, org pessoal com outro e-mail, Tracker revogado). Achou 2 importantes e 10 menores, todos corrigidos em cec286f:
+  - **o seed do Orion desfazia a configuração dos setores da Manifesto** (ver o passo 1 da Central, na seção 2);
+  - **o Pessoal não tinha Desfazer**, e a mensagem de arquivo repetido mandava usar. Agora tem;
+  - a revisão de cec286f e de 9e733e7 achou só pontos menores, corrigidos em 9e733e7 e 4276b53;
+  - menores: coluna Tracker em Usuários; quem tem só Leitura no Orion via o formulário de importar e o "Identificar agora", que não podia usar; Central sem ferramentas não orientava o Admin; "Sem acesso" agora diz se o perfil está desativado ou a org pausada; janela de organização e link da Auditoria cortados no celular; nome de org que gera um id já usado dava erro genérico; rótulos em inglês ou técnicos; desativar perfil sem confirmação; textos do Pessoal herdados do Orion; página da Auditoria além da última.
+
+**Ficou de fora, de propósito (pequeno, registrado):**
+- duas pessoas agendando a mesma peça no mesmo segundo: uma recebe "Esta peça mudou…" e recarrega;
+- depois que o Zernio some com um post logo após criá-lo, a peça pede alguns minutos antes de mudar de novo (a mensagem diz isso);
+- na corrida rara (18 em 655 tentativas forçadas) em que duas pessoas mudam a mesma peça juntas, a que "ganhou" vê sucesso, mas a peça fica sem post no Zernio, com o aviso "Saiu da fila do Zernio…". O estado é seguro (nada sai sozinho), só a mensagem de sucesso fica otimista;
+- se o seed do Orion cair no meio das categorias de um setor, rodar de novo não completa aquele setor (as que faltam se criam pela tela);
+- as 3 categorias "Transferência entre contas" repetidas na Manifesto são dados antigos de teste;
+- o teste de regressão salvou um mapeamento de CSV na conta "Itaú Manifesto" da base de teste. Não vai para produção.
+
+**Não testado:** recibo por foto (Telegram) e a duplicata recibo x fatura; fatura em PDF com IA (sem chave aqui); Professores (sem dados).
 
 ## Sexto teste de ponta a ponta (18/12, madrugada)
 
