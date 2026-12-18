@@ -44,6 +44,8 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - de onde vem o custo da Prospecção;
   - o AUTOSTART: túnel ou endereço fixo;
   - quando roda a limpeza de dados do Tracker (`tracker-anonymize`).
+  - **Atlas ou Helix para o Conteúdo?** O manual da Manifesto mandava aprovar e publicar posts em `atlas.getsaleshelix.com`, mas os passos descritos (esteira, agendamento, publicação pelo Zernio) são as telas do Helix. Mudei para `helix.getsaleshelix.com/conteudo` e deixei o Atlas como "ferramenta à parte". Se a Manifesto ainda usa o Atlas para conteúdo, me diga e eu ajusto.
+  - **Conferência dos 3 manuais na tela (18/12, manhã):** um testador seguiu os manuais no app (Admin e SDR, com e sem a Central). Achou 1 ponto importante (o endereço do Atlas, acima) e 16 menores, todos corrigidos e os PDFs gerados de novo. Exemplos: o interruptor das automações; "Nova senha" na Equipe; níveis em "Gerenciar acesso"; margem dos Insights 15%, e não 10%; coluna "No ar"; Transferência e Custo compartilhado só depois do setor no chat. Nenhuma captura de tela está desatualizada. As partes do App Escola, do Chatwoot, da Manu e do robô de avaliações não estão neste app e não foram conferidas.
 
 ## 2. Antes de publicar (deploy)
 
@@ -90,7 +92,7 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - só grava o que tem forma de telefone. Texto com dois números, ramal, letras ou "11900001111.0" (vindo do Excel) fica como está e aparece como "revisar". Celular antigo sem o 9 também vai para "revisar";
   - nos dois modos ele grava um CSV com o antes e o depois de cada lead, para conferir e, se preciso, desfazer. Esse arquivo tem telefones: apague depois de conferir.
   - antes do `--apply`, dê uma olhada na lista do modo de mostrar: uma data, um CEP ou um CPF digitado só com espaços no campo de telefone (ex.: "25 05 2024") ainda pode passar como telefone.
-- [ ] **Migrations, contagem:** são 28 ao todo (8 novas neste PR). Rodei todas do zero num banco vazio e passaram.
+- [ ] **Migrations, contagem:** são 28 ao todo (8 novas neste PR). Rodei todas do zero num banco vazio e passaram (de novo em 2671ab5, 18/12 de manhã). O banco fica um pouco diferente do `schema.prisma`, e isso é esperado: há um índice único parcial dos snapshots que o Prisma não descreve, e há chaves e defaults antigos. Por isso **nunca use `prisma migrate dev` contra produção**. Se um dia gerar uma migration nova, apague dela o `DROP INDEX "FinMonthlySnapshot_org_period_consolidado_key"`.
 - [ ] **Aviso conhecido no build:** "whole project traced (NFT)". Não quebra nada; o pacote de produção só fica maior.
 - [ ] **Trocar a senha agora encerra as outras sessões** do usuário (antes elas continuavam valendo). Quem trocou continua logado. Bom avisar a equipe.
 - [ ] **Sessão conferida no banco a cada acesso:** desliguei o cache da sessão no cookie. Antes, uma sessão encerrada ("Nova senha", desativar) ainda valia por até 5 minutos; agora cai na hora. Custa uma consulta rápida ao banco por acesso, o que as páginas já faziam.
@@ -188,7 +190,7 @@ Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe346
 
 ## Sétimo teste de ponta a ponta (18/12, madrugada)
 
-Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 2671ab5 no PR #15.
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a e3c3d95 no PR #15.
 
 **Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
 - regressão do app inteiro (448 telas abertas, computador e celular);
