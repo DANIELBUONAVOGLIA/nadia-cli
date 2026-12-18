@@ -286,9 +286,10 @@ Pedido: "Teste com fable / Use esse tempo e limite da melhor forma". Build de 81
   - Central: a auditoria mostra códigos ("ORION:INTERACT") e não o nível dado na criação do usuário; os seletores de nível oferecem Helix, Atlas, Prospector e Kanban mesmo sem a ferramenta cadastrada. A Central está desligada por padrão; ajustar quando for ligada para valer.
   - Orion › Configurar: quem tem só leitura vê os formulários. O aviso "Você pode ver, mas não alterar" aparece e o servidor recusa a gravação.
 - **Segunda rodada no build final (1b2418c), dois testadores Fable:**
-  - Celular (iPhone, tocando na tela): lead do começo ao Ganho, peça do Rascunho ao Publicado com o cliente aprovando pelo celular, Orion. Os fluxos terminam e os números batem com o banco. Corrigido (0e8aed3, 9742f29): o contador da coluna do Kanban somava um lead a mais depois de criar lead, até recarregar; P&L com margem "0,0%" sem receita (agora "—") e "Meses com dados" que escondia os meses depois do visto.
+  - Celular (iPhone, tocando na tela): lead do começo ao Ganho, peça do Rascunho ao Publicado com o cliente aprovando pelo celular, Orion. Os fluxos terminam e os números batem com o banco. Corrigido (0e8aed3, 9742f29, 9e3363c): o contador da coluna do Kanban somava um lead a mais depois de criar lead, até recarregar; P&L com margem "0,0%" sem receita (agora "—") e "Meses com dados" que escondia os meses depois do visto.
   - Atendimento e Gestão: Inbox, Follow-ups, Prospecção, Automações, Agência, Comissão, Attend e Configurações; permissões testadas também chamando as ações direto (todas negadas para SDR, Designer e Visualizador). Corrigido em 9742f29: follow-up agendado fora do fuso de Brasília aparecia em outro horário (agora o horário digitado vale como Brasília, e o campo diz isso); busca sem resultado no Inbox dizia "Nenhuma conversa ainda"; "Username" na Pesquisa de Perfil.
   - Banco conferido depois das duas rodadas: contagens de base, tabelas da Central vazias.
+  - Build de produção de 9742f29 e 9e3363c ok; varredura final (33 telas × 4 papéis × computador e celular) sem erro. 749 testes automáticos passando.
 - **Aceitos (menores):**
   - não há como editar ou excluir um follow-up, só "Agendar" e "Feito" (funcionalidade nova, se quiser);
   - arte enviada em "Novo Post" e abandonada sem salvar fica na pasta de uploads;
