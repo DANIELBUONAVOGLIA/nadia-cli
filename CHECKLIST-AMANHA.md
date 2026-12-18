@@ -273,6 +273,14 @@ A revisão de 76ef8df não achou nada importante. Em bba3ced: o texto da falha d
 
 **Modo standalone (o que o `start.sh` usa):** testei o `node server.js` do build de 2671ab5 com os arquivos estáticos e o `public` copiados, como o script faz. As 15 telas principais abriram com o CSS, sem erro no console e sem arquivo faltando. Os uploads abrem com login, e sem login vão para a tela de login. No servidor, o script espera o `server.js` em `.next/standalone/saleshelix-app/`. Aqui ele saiu direto em `.next/standalone/`, porque depende de onde o Next acha a raiz do projeto. Se depois do build o script disser que o app não respondeu, confira primeiro esse caminho.
 
+## Bateria final com testadores Fable (18/12, manhã)
+
+Pedido: "Teste com fable / Use esse tempo e limite da melhor forma". Build de 81f2058 em duas portas (Central desligada e ligada) e o código mais novo numa terceira, com o Zernio falso. Três testadores Fable, cada um com uma área, e um revisor Fable para cada commit.
+- **CRM e Equipe:** 1 problema médio e 2 menores. O médio: o Funil de Conversão da Visão Geral contava como Novo Lead qualquer lead com um Perdido no histórico, mesmo reaberto (corrigido em 2300d0a e conferido contra o banco). Menor: cliente com nome repetido era aceito; agora é recusado (43a8c1d). Passou: Kanban, gaveta, CSV, follow-ups, comissão, Equipe, Clientes, Conta e as permissões.
+- **Conteúdo, Zernio e Tracker:** nada médio. A trava da aprovação funcionou em todos os casos, na tela e no servidor, inclusive com a tela aberta antes de ligarem o Zernio. Ciclo da peça, visualizador e Tracker ok.
+- **Orion, Central e Pessoal:** resultado abaixo, quando terminar.
+- [ ] **Para decidir:** o papel Visualizador aparece na Equipe como "Cliente — só vê e aprova o conteúdo", mas ele também abre Kanban, Inbox, Visão Geral, Follow-ups, Prospecção e Automações em modo leitura, só do cliente dele. O código faz isso de propósito. Se o cliente não deve ver o CRM, é uma regra a mudar. Se deve, é só ajustar o texto do rótulo.
+
 ## Sexto teste de ponta a ponta (18/12, madrugada)
 
 Pedido: "Quero tudo testado e ajustado / Todas as funcoes / E o manual de uso" e os manuais em PDF com índice. Commits 55f7e5f a 1b04343 no PR #15.
