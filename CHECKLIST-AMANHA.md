@@ -299,6 +299,12 @@ Pedido: "Teste com fable / Use esse tempo e limite da melhor forma". Build de 81
   - campos obrigatórios usam o aviso do navegador (em inglês se o navegador estiver em inglês);
   - aprovar pelo cliente não preenche `approvedAt`/`approvedBy` (campos sem uso; quem aprovou fica no histórico de etapas);
   - em modo assistido, agendar avisa "serviço de publicação não confirmou o disparo" quando o nadia-service está fora (no teste ele não existe).
+- **Verificação final com Fable (20 min, build de 9e3363c):** três verificadores em paralelo.
+  - Segurança entre clientes: nada vazou nem mudou. SDR, Designer e Visualizador da Academia A tentaram ler e alterar lead, follow-up, peça e arquivo da Cliente B pela tela, URL, cookie e chamando 17 ações do servidor direto; tudo negado e o banco intacto.
+  - Tracker, Conteúdo e Orion: cliques contam certo (robô de pré-visualização e HEAD não contam; link pausado responde "Link indisponível"); Fluxo de caixa, P&L, Conciliação e Transações batem com o banco.
+  - Revisão de código do conjunto de hoje: nada importante.
+  - Corrigido: nome do mês nos botões e no gráfico do P&L mostrava o mês anterior se o servidor estiver no fuso de Brasília (50cc56d); concordância no aviso do Tracker e "1 transação encontrada" (34067bc).
+  - Aceitos (menores): Insights soma no alerta "sem setor" os créditos do banco que o P&L ignora (a receita vem do EVO); "canal" no painel do Tracker é o tipo de destino do link, não a rede social; Gerador de imagem com termos técnicos; com o Zernio ligado, peça que já estava em Agendado antes de ligar é reagendada sem pergunta (Agendado vale como aprovada); a gaveta do lead aberta não se atualiza quando outra aba move o lead; nome de cliente com e sem acento ("Açaí"/"Acai") conta como diferente.
 - [ ] **Para decidir:** o papel Visualizador aparece na Equipe como "Cliente — só vê e aprova o conteúdo", mas ele também abre Kanban, Inbox, Visão Geral, Follow-ups, Prospecção e Automações em modo leitura, só do cliente dele. O código faz isso de propósito. Se o cliente não deve ver o CRM, é uma regra a mudar. Se deve, é só ajustar o texto do rótulo.
 
 ## Sexto teste de ponta a ponta (18/12, madrugada)
