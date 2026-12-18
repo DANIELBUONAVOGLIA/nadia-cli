@@ -190,7 +190,7 @@ Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe346
 
 ## Sétimo teste de ponta a ponta (18/12, madrugada)
 
-Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a e3c3d95 no PR #15.
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 3f95bb6 no PR #15.
 
 **Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
 - regressão do app inteiro (448 telas abertas, computador e celular);
@@ -218,7 +218,23 @@ Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a e3c3d95
 - o teste de regressão salvou um mapeamento de CSV na conta "Itaú Manifesto" da base de teste. Não vai para produção.
 - acessibilidade: a gaveta do lead e os rótulos da Conta e do Tracker foram ajustados; o resto do app não passou por revisão completa com leitor de tela. A gaveta não prende o Tab: quem usa só teclado pode sair dela para a página de trás. Se nos Follow-ups abrir outro lead assim, ao fechar o foco volta ao botão do primeiro.
 
-**Não testado:** recibo por foto (Telegram) e a duplicata recibo x fatura; fatura em PDF com IA (sem chave aqui); Professores (sem dados).
+**Não testado:** recibo por foto (Telegram) e a duplicata recibo x fatura; fatura em PDF com IA (sem chave aqui).
+
+**Professores (18/12, manhã):** a tela lê dois arquivos JSON do servidor (`PROFESSORES_DATA_DIR`). Testei no build de produção com arquivos de teste no mesmo formato, completos e com um professor faltando. Nos dois casos abre sem erro, sem "NaN" e sem rolagem lateral, no computador e no celular. Os textos de análise da tela são fixos, escritos para os dados de março a junho de 2026.
+
+**Desempenho com volume grande (18/12, manhã):** banco separado, apagado depois, com 5 mil leads, 21 mil eventos de etapa, 2 mil follow-ups, 300 peças e 40 mil lançamentos do Orion (2021 a 2026), no build de produção.
+- Nenhuma tela passou de 1,5 s para começar a responder, nenhuma deu erro e nenhuma consulta ao banco passou de 40 ms.
+- O **Orion** aguenta bem: todas as telas abrem em 20 a 40 ms, igual ao banco pequeno.
+- O **CRM** fica de 3 a 5 vezes mais lento com esse volume, porque carrega coisa demais, e não porque o banco é lento. Exemplos: o Kanban leva 0,4 s e monta 1.481 cartões; os Follow-ups levam 0,13 s.
+- Corrigido em 0707d20 e 3f95bb6: a Visão Geral carregava o histórico de etapas de todos os clientes. Agora carrega só o do cliente escolhido, ou o dos clientes de quem vê. O funil dá os mesmos números para admin e SDR.
+- Para depois, se o volume real chegar perto disso (não mexi para não complicar):
+  - Kanban: 50 cartões por coluna com "carregar mais", em vez de 200;
+  - Kanban e Follow-ups: carregar o histórico do lead só ao abrir a gaveta;
+  - Conteúdo: mostrar só as publicadas e arquivadas recentes, com "ver mais";
+  - Follow-ups: limitar os atrasados antigos;
+  - busca por nome com índice próprio;
+  - na importação do Orion, buscar só os lançamentos que chegaram, para checar repetidos.
+- Tirar a revalidação depois de salvar notas pouparia muito, mas o botão "voltar" do navegador mostraria notas velhas e daria um falso "as notas mudaram". Deixei como está.
 
 ## Sexto teste de ponta a ponta (18/12, madrugada)
 
