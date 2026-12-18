@@ -191,7 +191,7 @@ Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe346
 
 ## Sétimo teste de ponta a ponta (18/12, madrugada)
 
-Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 76ef8df no PR #15.
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a bba3ced no PR #15.
 
 **Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
 - regressão do app inteiro (448 telas abertas, computador e celular);
@@ -267,6 +267,8 @@ Dados de teste apagados.
 - falha dupla rara: o Helix não grava o post e não consegue tirá-lo do Zernio. Agora a peça fica "sem confirmação" e o Helix a acha pelo número na conferência. O nadia-service não é avisado. Antes a tela dizia que ela não sairia sozinha, mas sairia;
 - organização arquivada diz "arquivada", não "pausada";
 - uma citação do manual e um comentário no código.
+
+A revisão de 76ef8df não achou nada importante. Em bba3ced: o texto da falha dupla ficou "o post pode ter ficado lá" (antes contradizia o "não confirmou"); o aviso de peças no Zernio só conta as que ainda vão sair; o teste confere que a conferência acha o post. Aceito: se o banco cair justamente nessa falha dupla, nem a marcação "sem confirmação" grava. O post sai no horário, mas o Helix não passa a peça para Publicado sozinho. Cancelar ainda tira o post de lá.
 
 **Modo standalone (o que o `start.sh` usa):** testei o `node server.js` do build de 2671ab5 com os arquivos estáticos e o `public` copiados, como o script faz. As 15 telas principais abriram com o CSS, sem erro no console e sem arquivo faltando. Os uploads abrem com login, e sem login vão para a tela de login. No servidor, o script espera o `server.js` em `.next/standalone/saleshelix-app/`. Aqui ele saiu direto em `.next/standalone/`, porque depende de onde o Next acha a raiz do projeto. Se depois do build o script disser que o app não respondeu, confira primeiro esse caminho.
 
