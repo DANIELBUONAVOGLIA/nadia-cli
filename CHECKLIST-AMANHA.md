@@ -30,7 +30,9 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   - peça que volta e é publicada de novo mantém a data da **primeira** publicação;
   - deixei de fora a proteção contra abrir o app dentro de outro site (`X-Frame-Options`), porque o Chatwoot pode abrir o Helix dentro dele;
   - o botão "Nova senha" da Equipe vale também para outro admin (nunca para a própria conta, que troca pelo perfil).
-- [ ] **Zernio:** você citou junto das integrações (Instagram, WhatsApp, Chatwoot). Não achei nada com esse nome no código do Helix, no nadia-cli nem nos manuais. Me diga o que é e onde é usado, que eu incluo no Manual (capítulo 12, Integrações) ou aqui.
+- [x] **Zernio:** respondido. É o serviço que a NADIA usa, fora do Helix, para publicar e agendar no Instagram (reels, posts, stories) e responder avaliações do Google Business pela API oficial. O Helix não fala com ele. Entrou no Manual (capítulo 12) e nos manuais da Manifesto, Completo e da Ana.
+  - [ ] **Para decidir:** a publicação automática do Helix espera a aprovação da Meta (App Review). O Zernio já publica pela API oficial. Dá para o Helix publicar a peça agendada pelo Zernio, e marcar "Publicado" sozinho, sem esperar a Meta. É uma função nova.
+  - [ ] **Para conferir na NADIA:** quais redes estão conectadas no Zernio (`GET /v1/accounts`). Em uso, só vi Instagram e Google Business.
 - [ ] **Fotos de referência do Gerador de imagem:** quando a geração dá certo, a foto enviada como referência fica guardada no servidor; quando falha, é apagada. Para decidir: por quanto tempo guardar (LGPD). Antes, confirmar se o nadia-service volta a ler esse arquivo depois.
 - [ ] **Manuais:** atualizei os 3 da pasta Manifesto (mandei os arquivos). Pontos que escrevi pelo código e valem conferir:
   - as telas Central e Pessoal;
