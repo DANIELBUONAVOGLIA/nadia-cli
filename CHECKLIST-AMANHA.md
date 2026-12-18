@@ -56,7 +56,8 @@ Nada foi mesclado. Tudo está no PR #15 (branch `claude/fase4-rodada1`), empilha
   3. Em Configurações › Clientes › Manifesto › **Publicação pelo Zernio**: Carregar contas do Zernio, escolher o @ do Instagram da Manifesto e Salvar conta. Só os clientes com conta escolhida publicam pelo Zernio.
   4. **Combinar com a NADIA antes de ligar:** se ela também agenda no Zernio as peças que estão no Helix, a mesma peça sai duas vezes. Peça do Helix: só o Helix agenda. O que a NADIA cria por fora (stories do dia, respostas do Google) continua com ela.
   5. **nadia-service, `/content/schedule`:** com o Zernio ligado, o Helix não avisa mais o serviço ao agendar. Só avisa quando o Zernio recusa a peça (ela fica agendada no modo assistido). Se essa peça depois for agendada de novo e for pelo Zernio, o Helix não cancela o aviso antigo. Conferir na NADIA o que esse job faz: se só lembra a equipe, tudo bem; se publica, a peça pode sair duas vezes.
-  6. **Primeiro teste real:** uma peça simples para daqui a 10 minutos. Conferir que aparece agendada no Zernio, esperar sair no Instagram, abrir Conteúdo e ver a peça em Publicado. Depois testar Cancelar numa outra peça e ver que ela some do Zernio.
+  6. **Arte gerada pelo nadia-service:** desde ae1e215, o Helix só manda ao Zernio arte que esteja em `/uploads/posts/<id do cliente>/` (onde o upload grava) ou num endereço https público. O código diz que o nadia-service grava a arte do piloto nessa mesma pasta. Conferir na NADIA. Se ele gravar em outra pasta, a peça mostra "A arte não é deste cliente." ao agendar.
+  7. **Primeiro teste real:** uma peça simples para daqui a 10 minutos. Conferir que aparece agendada no Zernio, esperar sair no Instagram, abrir Conteúdo e ver a peça em Publicado. Depois testar Cancelar numa outra peça e ver que ela some do Zernio.
 - [ ] **Migrations, na ordem.** Simulei o deploy num banco no estado de hoje, com quase 3 mil linhas: as 7 migrations novas rodaram em cerca de 2 s e os dados ficaram (a oitava, do Zernio, veio depois e só cria colunas vazias). Ao rodar em produção:
   1. Backup do banco (`pg_dump`).
   2. Rodar `scripts/checagens-pre-deploy.sql` **como superusuário**, não com o usuário do `DIRECT_URL`. Com ele, as tabelas com RLS (Lead, FollowUp, Conteúdo, cliques do Tracker) aparecem vazias e as consultas dizem "tudo certo" sem estar. Comando: `psql "<url de superusuário>" -v migrador=<usuário do DIRECT_URL> -f scripts/checagens-pre-deploy.sql`. Conferir:
@@ -247,6 +248,14 @@ A revisão dessas 3 correções não achou nada importante. Em 28fa5fe, a mensag
 - o banco não impede a mesma conta em dois clientes; só o app checa. Dois admins salvando juntos poderiam passar, o que é muito raro;
 - o visualizador ainda vê o selo "Zernio: ver" na peça com problema, só sem o motivo;
 - arte com endereço fora do padrão recebe a mensagem "A arte não é deste cliente.", mesmo que o problema seja outro.
+
+**Na tela, build de produção de 28fa5fe com o Zernio falso:**
+- peça com arte do próprio cliente: a arte subiu e o post foi agendado no Zernio com a legenda, a conta e o horário certos;
+- peça com arte na pasta de outro cliente: recusada com "A arte não é deste cliente.", nada subiu e a peça ficou agendada no modo assistido;
+- a conta já ligada à Academia A foi recusada no Cliente B, com a mensagem nova;
+- o visualizador não vê o motivo do Zernio em lugar nenhum.
+
+Dados de teste apagados.
 
 **Modo standalone (o que o `start.sh` usa):** testei o `node server.js` do build de 2671ab5 com os arquivos estáticos e o `public` copiados, como o script faz. As 15 telas principais abriram com o CSS, sem erro no console e sem arquivo faltando. Os uploads abrem com login, e sem login vão para a tela de login. No servidor, o script espera o `server.js` em `.next/standalone/saleshelix-app/`. Aqui ele saiu direto em `.next/standalone/`, porque depende de onde o Next acha a raiz do projeto. Se depois do build o script disser que o app não respondeu, confira primeiro esse caminho.
 
