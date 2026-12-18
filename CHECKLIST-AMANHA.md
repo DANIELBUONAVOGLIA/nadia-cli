@@ -278,7 +278,13 @@ A revisão de 76ef8df não achou nada importante. Em bba3ced: o texto da falha d
 Pedido: "Teste com fable / Use esse tempo e limite da melhor forma". Build de 81f2058 em duas portas (Central desligada e ligada) e o código mais novo numa terceira, com o Zernio falso. Três testadores Fable, cada um com uma área, e um revisor Fable para cada commit.
 - **CRM e Equipe:** 1 problema médio e 2 menores. O médio: o Funil de Conversão da Visão Geral contava como Novo Lead qualquer lead com um Perdido no histórico, mesmo reaberto (corrigido em 2300d0a e conferido contra o banco). Menor: cliente com nome repetido era aceito; agora é recusado (43a8c1d). Passou: Kanban, gaveta, CSV, follow-ups, comissão, Equipe, Clientes, Conta e as permissões.
 - **Conteúdo, Zernio e Tracker:** nada médio. A trava da aprovação funcionou em todos os casos, na tela e no servidor, inclusive com a tela aberta antes de ligarem o Zernio. Ciclo da peça, visualizador e Tracker ok.
-- **Orion, Central e Pessoal:** resultado abaixo, quando terminar.
+- **Orion, Central e Pessoal:** nada médio, 6 menores. Passou: importação, chat de classificação, P&L, Fluxo de caixa, Configurar, Central (usuários, níveis, auditoria) e Pessoal. Corrigidos em e3d6e10, ee7e335 e 1b2418c, cada um revisado por um Fable:
+  - linha TOTAL do P&L: o "Custo Direto" incluía o rateado e a coluna Rateado mostrava "—"; agora separa direto e rateado, e as colunas fecham (o card "Custo Total" diz "diretos + rateados do período");
+  - textos sem acento ou em inglês: tela Professores inteira (Conversão, Presença, Mapa de calor, Retenção e Cancelamentos, mês, VARIÁVEL…), porcentagem e ROI com vírgula, "CRÍTICO"/"ATENÇÃO" no P&L, "Nova importação" no Pessoal;
+  - chat do Orion: o aviso da regra permanente prometia classificar "as próximas ocorrências", mas os itens já na fila não mudam; agora diz que vale para os próximos lançamentos importados ou enviados por recibo (Manual alinhado).
+- **Aceitos (menores, sem conserto agora):**
+  - Central: a auditoria mostra códigos ("ORION:INTERACT") e não o nível dado na criação do usuário; os seletores de nível oferecem Helix, Atlas, Prospector e Kanban mesmo sem a ferramenta cadastrada. A Central está desligada por padrão; ajustar quando for ligada para valer.
+  - Orion › Configurar: quem tem só leitura vê os formulários. O aviso "Você pode ver, mas não alterar" aparece e o servidor recusa a gravação.
 - [ ] **Para decidir:** o papel Visualizador aparece na Equipe como "Cliente — só vê e aprova o conteúdo", mas ele também abre Kanban, Inbox, Visão Geral, Follow-ups, Prospecção e Automações em modo leitura, só do cliente dele. O código faz isso de propósito. Se o cliente não deve ver o CRM, é uma regra a mudar. Se deve, é só ajustar o texto do rótulo.
 
 ## Sexto teste de ponta a ponta (18/12, madrugada)
