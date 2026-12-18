@@ -188,7 +188,7 @@ Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe346
 
 ## Sétimo teste de ponta a ponta (18/12, madrugada)
 
-Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 4276b53 no PR #15.
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 2671ab5 no PR #15.
 
 **Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
 - regressão do app inteiro (448 telas abertas, computador e celular);
@@ -204,6 +204,9 @@ Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 4276b53
   - a revisão de cec286f e de 9e733e7 achou só pontos menores, corrigidos em 9e733e7 e 4276b53;
   - menores: coluna Tracker em Usuários; quem tem só Leitura no Orion via o formulário de importar e o "Identificar agora", que não podia usar; Central sem ferramentas não orientava o Admin; "Sem acesso" agora diz se o perfil está desativado ou a org pausada; janela de organização e link da Auditoria cortados no celular; nome de org que gera um id já usado dava erro genérico; rótulos em inglês ou técnicos; desativar perfil sem confirmação; textos do Pessoal herdados do Orion; página da Auditoria além da última.
 
+- **Teste final (build de produção e Central ligada):** conferiu na tela cada correção acima e abriu todas as telas com Admin, SDR, Designer e Visualizador, no computador e no celular, nas duas configurações. Nenhum problema grave ou importante, nenhum erro 500, nenhuma rolagem lateral. Os 2 detalhes que achou (chat sem setores não explicava o que fazer; níveis com dois nomes, VER/INTERAGIR e Leitura/Operador) foram corrigidos em 42d55f0. Os níveis agora se chamam **Leitura, Operador e Admin** em todo lugar, inclusive nos manuais.
+- **CRM (Kanban, gaveta, CSV de leads, Follow-ups, Visão Geral, Agência, Comissão):** nenhum problema grave ou importante. Os 4 menores foram corrigidos em b1f456e: valor com centavos aparecia arredondado (R$ 1.234,56 virava R$ 1.235); a prévia do CSV não mostrava o valor; o texto do CSV não citava tabulação; o manual não dizia que follow-up de lead perdido sai da agenda. A revisão de b1f456e achou 2 menores (total somado mostrando ",00"; foco da gaveta do lead), corrigidos em 541c289; a de 541c289 pediu que o foco volte a quem abriu a gaveta, feito em 2671ab5. O testador marcou sem querer como feito o follow-up do "Lead 7" da base de teste e desfez.
+
 **Ficou de fora, de propósito (pequeno, registrado):**
 - duas pessoas agendando a mesma peça no mesmo segundo: uma recebe "Esta peça mudou…" e recarrega;
 - depois que o Zernio some com um post logo após criá-lo, a peça pede alguns minutos antes de mudar de novo (a mensagem diz isso);
@@ -211,6 +214,7 @@ Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 4276b53
 - se o seed do Orion cair no meio das categorias de um setor, rodar de novo não completa aquele setor (as que faltam se criam pela tela);
 - as 3 categorias "Transferência entre contas" repetidas na Manifesto são dados antigos de teste;
 - o teste de regressão salvou um mapeamento de CSV na conta "Itaú Manifesto" da base de teste. Não vai para produção.
+- acessibilidade: a gaveta do lead e os rótulos da Conta e do Tracker foram ajustados; o resto do app não passou por revisão completa com leitor de tela. A gaveta não prende o Tab: quem usa só teclado pode sair dela para a página de trás. Se nos Follow-ups abrir outro lead assim, ao fechar o foco volta ao botão do primeiro.
 
 **Não testado:** recibo por foto (Telegram) e a duplicata recibo x fatura; fatura em PDF com IA (sem chave aqui); Professores (sem dados).
 
