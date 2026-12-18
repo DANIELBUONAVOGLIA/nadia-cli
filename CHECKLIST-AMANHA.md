@@ -191,7 +191,7 @@ Pedido: "Sim, faz o Helix publicar pelo Zernio". Commits c361227, 33ae6b7, fe346
 
 ## Sétimo teste de ponta a ponta (18/12, madrugada)
 
-Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 14d39b7 no PR #15.
+Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 76ef8df no PR #15.
 
 **Como foi:** três testadores independentes, cada um com o servidor e os dados de teste, apagados no fim:
 - regressão do app inteiro (448 telas abertas, computador e celular);
@@ -217,7 +217,7 @@ Pedido: "Quero ajustes e testes rodando a noite toda". Commits ef1fcdd a 14d39b7
 - se o seed do Orion cair no meio das categorias de um setor, rodar de novo não completa aquele setor (as que faltam se criam pela tela);
 - as 3 categorias "Transferência entre contas" repetidas na Manifesto são dados antigos de teste;
 - o teste de regressão salvou um mapeamento de CSV na conta "Itaú Manifesto" da base de teste. Não vai para produção.
-- acessibilidade: a gaveta do lead e os rótulos da Conta e do Tracker foram ajustados; o resto do app não passou por revisão completa com leitor de tela. A gaveta não prende o Tab: quem usa só teclado pode sair dela para a página de trás. Se nos Follow-ups abrir outro lead assim, ao fechar o foco volta ao botão do primeiro.
+- acessibilidade: a gaveta do lead e os rótulos da Conta e do Tracker foram ajustados (os 10 rótulos do Tracker conferidos na tela no build final: cada um leva ao seu campo); o resto do app não passou por revisão completa com leitor de tela. A gaveta não prende o Tab: quem usa só teclado pode sair dela para a página de trás. Se nos Follow-ups abrir outro lead assim, ao fechar o foco volta ao botão do primeiro.
 
 **Não testado:** recibo por foto (Telegram) e a duplicata recibo x fatura; fatura em PDF com IA (sem chave aqui).
 
@@ -260,6 +260,13 @@ Dados de teste apagados.
 **Regressão no build final (28fa5fe):** 33 telas com 4 papéis (admin, SDR, designer, visualizador), no computador e no celular. 248 abriram sem erro, sem tela estourada e sem texto em inglês. As 16 restantes deram 404: são a Central e o Pessoal, desligados nesse servidor de teste e testados antes no outro. O visualizador cai em "sem acesso" onde deve. A prévia do CSV com a coluna Valor cabe no celular.
 
 **Manual (14d39b7):** explica que a conta do Zernio fica em um cliente só e a mensagem "A arte não é deste cliente.". O mesmo entrou no Manual Completo. Os PDFs do SalesHelix e do Completo foram gerados de novo.
+
+**Revisão de todos os commits da noite juntos (ef1fcdd a 14d39b7):** nada importante. Corrigi os 6 pontos menores em 76ef8df:
+- no Pessoal, o link de uma sessão de classificação encerrada agora avisa e leva à atual, como no Orion. Conferido na tela;
+- o aviso "N peças continuam no Zernio", ao trocar ou desligar a conta, também conta as peças que ainda podem estar lá;
+- falha dupla rara: o Helix não grava o post e não consegue tirá-lo do Zernio. Agora a peça fica "sem confirmação" e o Helix a acha pelo número na conferência. O nadia-service não é avisado. Antes a tela dizia que ela não sairia sozinha, mas sairia;
+- organização arquivada diz "arquivada", não "pausada";
+- uma citação do manual e um comentário no código.
 
 **Modo standalone (o que o `start.sh` usa):** testei o `node server.js` do build de 2671ab5 com os arquivos estáticos e o `public` copiados, como o script faz. As 15 telas principais abriram com o CSS, sem erro no console e sem arquivo faltando. Os uploads abrem com login, e sem login vão para a tela de login. No servidor, o script espera o `server.js` em `.next/standalone/saleshelix-app/`. Aqui ele saiu direto em `.next/standalone/`, porque depende de onde o Next acha a raiz do projeto. Se depois do build o script disser que o app não respondeu, confira primeiro esse caminho.
 
